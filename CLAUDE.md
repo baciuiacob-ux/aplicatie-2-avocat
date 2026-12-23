@@ -1,0 +1,4 @@
+- Răspunde și scrie comentariile în română. Codul nu are dependențe; păstrează-l așa.
+- Depozitul este public: fără nume de clienți, numere de dosar reale, linkuri către foile avocatului sau chei, nici în teste.
+- `dist/google` se generează cu `npm run build` și se salvează în depozit împreună cu sursele.
+- Codul din `src/server` rulează în Google Apps Script: fără `import`, fără API-uri de browser sau Node.

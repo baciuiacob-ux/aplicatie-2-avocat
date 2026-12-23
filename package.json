@@ -1,0 +1,12 @@
+{
+  "name": "aplicatie-2-avocat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Urmărirea dosarelor de instanță: clienți, termene, note, sarcini și verificarea automată a portalului",
+  "scripts": {
+    "build": "node scripts/construieste.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

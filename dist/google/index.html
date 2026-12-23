@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Dosare</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--fond:light-dark(#f1eeec,#151011);--foaie:light-dark(#fff,#211a1c);--foaie2:light-dark(#f7f5f3,#2a2124);--linie:light-dark(#dcd5d2,#3d3135);
+--cern:light-dark(#1f1a1c,#f2ebec);--cern2:light-dark(#62575b,#b8a9ad);
+--vin:light-dark(#5a1226,#3b0b18);--vin2:light-dark(#74203a,#561527);--pevin:#fff;--pevin2:#e9c9d1;
+--stampila:light-dark(#2438c9,#9eacff);--stampila-f:light-dark(#e6e9ff,#262c57);
+--rosu:light-dark(#b3231a,#ff9a8f);--rosu-f:light-dark(#fce5e2,#4b1c18);
+--galben:#ffc933;--galben-f:light-dark(#fff0c2,#4a3a0c);--galben-t:light-dark(#6b4a00,#ffd968);
+--verde:light-dark(#17683d,#83d7a7);--raza:14px;
+font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--cern);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}h3{font-size:16px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--stampila)}
+:focus-visible{outline:3px solid var(--stampila);outline-offset:2px;border-radius:6px}
+.vin :focus-visible,.lat :focus-visible,.jos :focus-visible{outline-color:var(--galben)}
+.sec{color:var(--cern2)}.mic{font-size:14px}.rosu{color:var(--rosu)}.verde{color:var(--verde)}.tare{font-weight:700}
+.ascuns{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Structura */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.lat{background:var(--vin);color:var(--pevin);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.marca{display:flex;align-items:center;gap:10px;padding:0 10px 20px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.marca svg{width:30px;height:30px}
+.lat button{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:10px;color:var(--pevin2);width:100%}
+.lat button:hover{background:var(--vin2);color:#fff}
+.lat button[aria-current]{background:#fff;color:#5a1226;font-weight:700}
+.lat b,.jos b{margin-left:auto;background:var(--galben);color:#2b1d00;border-radius:99px;font-size:13px;min-width:24px;text-align:center;padding:1px 7px}
+.stareV{margin-top:auto;padding:14px 12px 4px;font-size:14px;color:var(--pevin2);line-height:1.4}
+.stareV strong{color:#fff;display:block}
+.sus{display:flex;gap:10px;align-items:center;padding:14px clamp(16px,3vw,40px);background:var(--fond)}
+.sus.pevin{background:var(--vin)}
+.cauta{position:relative;flex:1;max-width:560px}
+.cauta input{width:100%;height:46px;border-radius:12px;border:1px solid var(--linie);background:var(--foaie);padding:0 16px 0 44px}
+.cauta>svg{position:absolute;left:14px;top:13px;color:var(--cern2);pointer-events:none}
+.gasite{position:absolute;z-index:30;top:52px;left:0;right:0;background:var(--foaie);border-radius:12px;box-shadow:0 18px 50px #0005;max-height:min(70vh,520px);overflow:auto;padding:6px}
+.gasite button{display:block;width:100%;padding:9px 12px;border-radius:8px}.gasite button:hover,.gasite button.ales{background:var(--stampila-f)}
+.pag{padding:10px clamp(16px,3vw,40px) 90px;max-width:1320px}
+.cap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin:10px 0 22px}
+.jos{display:none}
+
+/* Butoane și câmpuri */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;background:var(--foaie);border:1px solid var(--linie);white-space:nowrap}
+.b:hover{border-color:var(--cern2)}.b.p{background:var(--vin);color:#fff;border-color:var(--vin)}.b.p:hover{background:var(--vin2)}
+.b.g{background:var(--galben);color:#2b1d00;border-color:var(--galben)}.b.l{background:none;border-color:transparent;padding:0 10px;color:var(--stampila)}.b.l:hover{background:var(--stampila-f)}
+.b.r{color:var(--rosu)}.b.s{min-height:38px;padding:0 13px;font-size:15px}.b[disabled]{opacity:.55;cursor:default}
+.sus .b.p{margin-left:auto}.sus.pevin .b.p{background:var(--galben);color:#2b1d00;border-color:var(--galben)}
+.sir{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.c{display:grid;gap:5px;font-weight:700;font-size:15px}
+label.c>small,.ajut{font-weight:400;color:var(--cern2);font-size:14px}
+.f input:not([type=checkbox],[type=radio]),.f select,.f textarea,.filtre select,.filtre input{width:100%;min-height:44px;border:1px solid var(--linie);border-radius:10px;background:var(--foaie);padding:9px 12px;font-size:16px;font-weight:400}
+.f textarea{min-height:110px;resize:vertical;line-height:1.5}
+.f{display:grid;gap:16px}.f .doua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bif{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;cursor:pointer}.bif input,input.bx{width:20px;height:20px;accent-color:var(--vin);flex:none;margin:0}
+.filtre{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.filtre select,.filtre input{width:auto;flex:1 1 170px;max-width:280px}
+.seg{display:inline-flex;background:var(--foaie2);border:1px solid var(--linie);border-radius:11px;padding:3px}
+.seg button{min-height:38px;padding:0 15px;border-radius:8px;font-weight:700;color:var(--cern2)}.seg [aria-pressed=true]{background:var(--foaie);color:var(--cern);box-shadow:0 1px 4px #0002}
+
+/* Azi: condica pe 14 zile */
+.vin{background:var(--vin);color:var(--pevin)}
+.erou{padding:14px clamp(16px,3vw,40px) 30px}
+.erou h1{max-width:21ch;font-size:clamp(30px,4.3vw,54px)}
+.erou p{color:var(--pevin2);margin-top:10px;font-size:17px;max-width:62ch}
+.condica{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:26px}
+.zi{background:var(--vin2);border-radius:10px;min-height:172px;padding:9px 7px;display:flex;flex-direction:column;gap:5px;text-align:left;color:#fff}
+button.zi:hover{box-shadow:inset 0 0 0 2px #fff7}
+.zi header{line-height:1.15;font-size:14px;color:var(--pevin2)}.zi header b{display:block;font-size:22px;color:#fff;font-weight:700}
+.zi.liber{background:none;box-shadow:inset 0 0 0 1px var(--vin2)}.zi.liber header b{color:var(--pevin2);font-weight:400}
+.zi.azi{background:#fff;color:#1f1a1c}.zi.azi header{color:#62575b}.zi.azi header b{color:#5a1226}
+.zi.supra{background:var(--galben);color:#2b1d00}.zi.supra header,.zi.supra header b{color:#2b1d00}
+.pas{display:block;background:#fff;color:#1f1a1c;border-radius:6px;padding:4px 6px;font-size:13px;line-height:1.25;overflow:hidden}
+.pas b{display:block}.pas span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zi.azi .pas{background:#f1eeec}.pas.lim{background:#b3231a!important;color:#fff}
+.zi .rest{font-size:13px}
+.doi{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start;padding-top:28px}
+
+/* Liste */
+.foaie{background:var(--foaie);border-radius:var(--raza);padding:18px 20px}
+.foaie+.foaie,.sectiune+.sectiune{margin-top:20px}
+.titlu{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;min-height:38px}
+.rind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:13px 0;border-top:1px solid var(--linie);width:100%;align-items:center}
+.rind:first-child{border-top:0}.foaie>.rind:first-child,.foaie>.ter:first-child{padding-top:4px}.foaie>.rind:last-child{padding-bottom:4px}.foaie>.nota:first-child{margin-top:0}
+button.rind:hover .tare,.leg:hover{color:var(--stampila);text-decoration:underline;text-underline-offset:3px}
+.leg{font-weight:700}
+.vn{display:grid;gap:2px;margin-top:6px}
+.vn del{color:var(--cern2);text-decoration-thickness:1px}.vn ins{text-decoration:none;font-weight:700}
+.et{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;background:var(--foaie2);white-space:nowrap}
+.et.gal{background:var(--galben-f);color:var(--galben-t)}.et.ros{background:var(--rosu-f);color:var(--rosu)}.et.alb{background:var(--stampila-f);color:var(--stampila)}
+.gol{padding:34px 20px;text-align:center;color:var(--cern2);display:grid;gap:12px;justify-items:center}
+.gol b{color:var(--cern);font-size:19px}
+.tabel{background:var(--foaie);border-radius:var(--raza);overflow:hidden}
+.tabel table{width:100%;border-collapse:collapse;table-layout:fixed}
+.tabel th{text-align:left;font-size:14px;color:var(--cern2);font-weight:400;padding:12px 14px;border-bottom:1px solid var(--linie)}
+.tabel td{padding:12px 14px;border-bottom:1px solid var(--linie);vertical-align:top;overflow-wrap:break-word}
+.tabel tr:last-child td{border-bottom:0}.tabel tbody tr{cursor:pointer}.tabel tbody tr:hover{background:var(--foaie2)}
+.tabel .ing{width:46px}.nr{font-weight:700;white-space:nowrap}
+
+/* Dosarul */
+.dcap{display:grid;gap:8px;margin:6px 0 20px}
+.dcap .parti{font-size:18px;color:var(--cern2);max-width:75ch}
+.drum{display:flex;margin:20px 0 4px;overflow-x:auto;padding-bottom:6px}
+.drum li{flex:1 0 190px;position:relative;padding:26px 18px 0 0}
+.drum li::before{content:"";position:absolute;top:8px;left:0;right:0;height:4px;background:var(--linie)}
+.drum li::after{content:"";position:absolute;top:1px;left:0;width:18px;height:18px;border-radius:50%;background:var(--foaie);border:4px solid var(--cern2)}
+.drum li.acum::after{background:var(--galben);border-color:var(--vin)}.drum li:last-child::before{background:linear-gradient(90deg,var(--linie),transparent)}
+:root[data-theme=dark] .drum li.acum::after{border-color:#fff}
+.file{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--linie);margin-bottom:20px}
+.file button{min-height:46px;padding:0 14px;font-weight:700;color:var(--cern2);white-space:nowrap;border-bottom:4px solid transparent;flex:none}
+.file [aria-selected=true]{color:var(--cern);border-color:var(--vin2)}
+.ter{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 20px;padding:18px 0;border-top:1px solid var(--linie)}.ter:first-child{border-top:0}
+.ter time b{display:block;font-size:19px;line-height:1.15}.ter.viitor time b{color:var(--stampila)}
+.sol{margin-top:6px;max-width:75ch;white-space:pre-wrap}
+.nota{background:var(--galben-f);border-radius:10px;padding:12px 14px;margin-top:10px;white-space:pre-wrap;max-width:75ch}
+.nota footer{white-space:normal;display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--cern2)}
+.nota footer button{min-height:32px;padding:0 4px;color:var(--stampila);font-weight:700}
+.date{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 18px}.date dt{color:var(--cern2)}
+.avert{background:var(--galben-f);border-radius:var(--raza);padding:14px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.avert.ros{background:var(--rosu-f)}.avert>div{flex:1 1 300px}
+
+/* Calendarul lunii */
+.luna{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--linie);border-radius:var(--raza);overflow:hidden;border:1px solid var(--linie)}
+.luna .h{background:var(--foaie2);padding:8px 10px;font-size:14px;color:var(--cern2)}
+.luna .d{background:var(--foaie);min-height:112px;padding:7px;display:flex;flex-direction:column;gap:3px}
+.luna .d>b{font-size:15px}.luna .alta{background:var(--foaie2)}.luna .alta>b{color:var(--cern2);font-weight:400}.luna .nel>b{color:var(--rosu)}
+.luna .azi>b{background:var(--vin);color:#fff;border-radius:99px;align-self:flex-start;padding:1px 9px}
+.luna .supra{background:var(--galben-f)}
+.ev{font-size:13px;line-height:1.3;border-radius:5px;padding:3px 6px;background:var(--stampila-f);color:var(--stampila);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;font-weight:700}
+.ev.limita{background:var(--rosu-f);color:var(--rosu)}.ev.manual{background:var(--foaie2);color:var(--cern)}
+.ziL{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 20px;padding:6px 0}
+.ziL>div:first-child{padding-top:13px}.ziL.supra>div:last-child{background:var(--galben-f);border-radius:10px;padding:0 14px}
+
+/* Ferestre și mesaje */
+dialog{border:0;padding:0;border-radius:18px;background:var(--foaie);color:var(--cern);width:min(620px,calc(100vw - 24px));max-height:min(88vh,900px);box-shadow:0 30px 90px #0007;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.lat2{width:min(860px,calc(100vw - 24px))}
+dialog::backdrop{background:#1a080dbb}
+dialog>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 12px 24px}
+dialog .corp{padding:4px 24px 20px;overflow:auto;flex:1}
+dialog>footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:14px 24px 18px;border-top:1px solid var(--linie)}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}.x:hover{background:var(--foaie2)}
+.er{color:var(--rosu);font-weight:700}
+#mesaje{position:fixed;z-index:99;bottom:22px;left:50%;transform:translateX(-50%);display:grid;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
+.msg{background:var(--cern);color:var(--fond);border-radius:12px;padding:12px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px #0004}
+.msg button{font-weight:700;text-decoration:underline;min-height:28px}.msg.e{background:#b3231a;color:#fff}
+.meniu{display:grid;gap:2px}.meniu button{display:flex;gap:14px;align-items:center;min-height:56px;padding:6px 12px;border-radius:10px}.meniu button:hover{background:var(--foaie2)}
+.fisa{line-height:1.5;font-size:16px}.fisa h2{margin:18px 0 6px}
+.bara{height:10px;border-radius:9px;background:var(--foaie2);overflow:hidden}.bara i{display:block;height:100%;background:var(--vin2)}
+.suma{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.incarca{display:grid;place-content:center;justify-items:center;gap:16px;min-height:100vh;background:var(--vin);color:#fff;text-align:center;padding:24px}
+.incarca svg{width:64px;height:64px}
+.demo~.app .lat{height:calc(100vh - 38px)}.demo{background:var(--galben);color:#2b1d00;padding:8px 16px;font-size:14px;text-align:center}.demo button{font-weight:700;text-decoration:underline}
+
+@media(max-width:1100px){.condica{grid-template-columns:repeat(7,minmax(0,1fr))}.zi{min-height:140px}}
+@media(max-width:860px){
+.app{display:block}.lat{display:none}
+.jos{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:20;background:var(--vin);padding:5px 6px max(5px,env(safe-area-inset-bottom,0px))}
+.jos button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;color:var(--pevin2);font-size:13px;border-radius:10px;position:relative}
+.jos [aria-current]{background:#fff;color:#5a1226;font-weight:700}.jos b{position:absolute;top:2px;left:55%;font-size:12px;min-width:20px;padding:0 5px}
+.pag{padding-bottom:110px}.doi{grid-template-columns:minmax(0,1fr)}
+.sus{padding-block:10px}.sus .b span{display:none}.sus .b{padding:0 14px}
+.condica{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.zi{flex:0 0 118px;scroll-snap-align:start;scroll-margin-left:16px}
+.erou{padding-bottom:22px}#mesaje{bottom:84px}
+.tabel thead{display:none}.tabel table,.tabel tbody{display:block}.tabel tr{display:block;padding:12px 16px;border-bottom:1px solid var(--linie);position:relative}.tabel tr:last-child{border:0}
+.tabel td{display:block;padding:1px 0;border:0}.tabel td:empty{display:none}.tabel td.ing{position:absolute;right:14px;top:14px;width:auto}
+.ter,.ziL{grid-template-columns:minmax(0,1fr)}.ziL>div:first-child{padding-top:10px}
+.luna .d{min-height:58px;padding:4px}.luna .h{padding:6px 2px;text-align:center}.ev{font-size:0;padding:0;height:7px}.date{grid-template-columns:minmax(0,1fr);gap:0}.date dd{margin-bottom:10px}
+dialog{width:100vw;max-width:100vw;max-height:94vh;margin:auto 0 0;border-radius:18px 18px 0 0}.f .doua{grid-template-columns:minmax(0,1fr)}
+dialog>footer .b{flex:1}
+}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:urca .18s ease-out}@keyframes urca{from{transform:translateY(14px);opacity:.4}}}
+@media print{body>*:not(#tipar){display:none!important}#tipar{display:block!important;color:#000;background:#fff;padding:0;font-size:12pt}}
+#tipar{display:none}
+
+</style>
+</head>
+<body>
+<div id="radacina"><div class="incarca"><p>Se deschid dosarele…</p></div></div>
+<div id="mesaje" aria-live="polite"></div>
+<div id="tipar"></div>
+<script>
+/* Funcții comune: texte, date calendaristice, numere de dosar.
+   Datele se țin peste tot ca text „AAAA-LL-ZZ”, iar orele ca „HH:MM”, în ora României. */
+
+var FUS = 'Europe/Bucharest';
+
+function acumISO() { return Utilities.formatDate(new Date(), FUS, "yyyy-MM-dd'T'HH:mm:ss"); }
+function aziISO() { return acumISO().slice(0, 10); }
+
+function uid(prefix) {
+  return prefix + Utilities.getUuid().replace(/-/g, '').slice(0, 14);
+}
+
+/* Calcul pe zile fără fus orar: totul se face în UTC, la prânz. */
+function dinISO(iso) {
+  var p = String(iso).slice(0, 10).split('-');
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
+}
+function inISO(d) { return d.toISOString().slice(0, 10); }
+function plusZile(iso, n) {
+  var d = dinISO(iso);
+  d.setUTCDate(d.getUTCDate() + n);
+  return inISO(d);
+}
+function zileIntre(a, b) { return Math.round((dinISO(b) - dinISO(a)) / 864e5); }
+function ziuaSapt(iso) { return dinISO(iso).getUTCDay(); }
+function esteDataISO(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return false;
+  return inISO(dinISO(s)) === s;
+}
+function esteOra(s) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || '')); }
+
+var ZILE = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
+var LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august',
+  'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+function dataLunga(iso) {
+  var d = dinISO(iso);
+  return ZILE[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + LUNI[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+function dataScurta(iso) {
+  var d = dinISO(iso);
+  return d.getUTCDate() + ' ' + LUNI[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+
+/* Acceptă 2026-12-23, 23.12.2026, 23/12/2026 și datele venite din foi de calcul. */
+function citesteData(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, FUS, 'yyyy-MM-dd');
+  var s = String(v).trim(), m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) s = m[1] + '-' + doua(m[2]) + '-' + doua(m[3]);
+  else if ((m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/))) s = m[3] + '-' + doua(m[2]) + '-' + doua(m[1]);
+  else return '';
+  return esteDataISO(s) ? s : '';
+}
+function citesteOra(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, FUS, 'HH:mm');
+  var m = String(v).match(/(\d{1,2})[:.](\d{2})/);
+  if (!m) return '';
+  var s = doua(m[1]) + ':' + m[2];
+  return esteOra(s) ? s : '';
+}
+function doua(n) { return ('0' + n).slice(-2); }
+
+/* „ș/ț” cu virgulă, „ş/ţ” cu sedilă și literele fără semne trebuie să însemne același lucru. */
+function faraDiacritice(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd');
+}
+function normText(s) {
+  return faraDiacritice(s).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+}
+function curat(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim(); }
+
+/* Numele părților fără forma juridică, pentru comparații. */
+var FORME = /\b(S C|SC|S R L|SRL|S A|SA|S N C|SNC|S R L D|SRLD|P F A|PFA|I I|C I I|CII|S P R L|SPRL|I P U R L|IPURL)\b/g;
+function normNume(s) {
+  var n = normText(s);
+  var f = n.replace(FORME, ' ').replace(/\s+/g, ' ').trim();
+  return f || n;
+}
+function esteFirma(s) {
+  return /\b(SC|SRL|SA|SNC|SRLD|PFA|SPRL|IPURL|CII|ASOCIATIA|FUNDATIA|SINDICATUL|CONFEDERATIA|FEDERATIA|PRIMARIA|COMUNA|ORASUL|MUNICIPIUL|CONSILIUL|DIRECTIA|MINISTERUL|SOCIETATEA|COMPANIA|BANCA|BANK|GRUP|GROUP|INTERNATIONAL|COOPERATIVA|AUTORITATEA|AGENTIA|INSPECTORATUL)\b/
+    .test(normText(s).replace(/\bS R L\b/, 'SRL').replace(/\bS A\b/, 'SA'));
+}
+
+/* Numele căutat apare în numele părții: toate cuvintele, în orice ordine. */
+function numeSePotriveste(cautat, parte) {
+  var a = normNume(cautat).split(' ').filter(Boolean);
+  var b = normNume(parte).split(' ').filter(Boolean);
+  if (!a.length) return false;
+  return a.every(function (c) {
+    var i = b.indexOf(c);
+    if (i < 0) return false;
+    b.splice(i, 1);
+    return true;
+  });
+}
+
+/* Numărul de dosar: fără spații, terminațiile (/a1, asterisc) se păstrează, pentru că arată alt dosar. */
+var FORMA_NUMAR = /^\d+\/\d+\/\d{4}(\*+)?(\/a?\d+(\.\d+)*(\*+)?)*$/;
+function normNumar(s) {
+  return String(s || '').replace(/\s+/g, '').replace(/\/A(?=\d)/g, '/a');
+}
+function esteNumar(s) { return FORMA_NUMAR.test(normNumar(s)); }
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function plural(n, unu, multe) {
+  if (n === 1) return '1 ' + unu;
+  var u = n % 100;
+  return n + (n !== 0 && (u === 0 || u >= 20) ? ' de ' : ' ') + multe;
+}
+
+/* Portalul scrie felul documentului ca un cod: „Hotarare”, „IncheiereFinalaDezinvestire”. */
+function numeDoc(s) {
+  var t = String(s || '').replace(/^_+/, '').replace(/_/g, ' ').replace(/([a-zăâîșț])([A-Z])/g, '$1 $2').toLowerCase()
+    .replace(/hotarare/g, 'hotărâre').replace(/incheiere/g, 'încheiere').replace(/sentinta/g, 'sentință').replace(/sedinta/g, 'ședință').replace(/finala/g, 'finală').replace(/dezinvestire/g, 'dezînvestire');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+/* Rezumatul repetă de obicei soluția; atunci se arată o singură dată. */
+function solutieIntreaga(s, sep) {
+  var a = s.solutie || '', b = s.sumar || '';
+  if (a && b && normText(b).indexOf(normText(a)) === 0) return b;
+  return [a, b].filter(Boolean).join(sep);
+}
+/* Zile nelucrătoare și termene procedurale. */
+
+/* Paștele ortodox: algoritmul iulian (Meeus), plus 13 zile, valabil 1900–2099. */
+function pasteOrtodox(an) {
+  var a = an % 4, b = an % 7, c = an % 19;
+  var d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  var luna = Math.floor((d + e + 114) / 31), zi = ((d + e + 114) % 31) + 1;
+  return plusZile(an + '-' + doua(luna) + '-' + doua(zi), 13);
+}
+
+var _sarbatori = {};
+function sarbatori(an) {
+  if (_sarbatori[an]) return _sarbatori[an];
+  var p = pasteOrtodox(an), o = {};
+  [['01-01', 'Anul Nou'], ['01-02', 'Anul Nou'], ['01-06', 'Boboteaza'], ['01-07', 'Sfântul Ioan'],
+    ['01-24', 'Ziua Unirii'], ['05-01', 'Ziua Muncii'], ['06-01', 'Ziua Copilului'],
+    ['08-15', 'Adormirea Maicii Domnului'], ['11-30', 'Sfântul Andrei'], ['12-01', 'Ziua Națională'],
+    ['12-25', 'Crăciunul'], ['12-26', 'Crăciunul']].forEach(function (x) { o[an + '-' + x[0]] = x[1]; });
+  o[plusZile(p, -2)] = 'Vinerea Mare';
+  o[p] = 'Paștele';
+  o[plusZile(p, 1)] = 'Paștele';
+  o[plusZile(p, 49)] = 'Rusaliile';
+  o[plusZile(p, 50)] = 'Rusaliile';
+  return (_sarbatori[an] = o);
+}
+function motivNelucrator(iso) {
+  var s = sarbatori(+iso.slice(0, 4))[iso];
+  if (s) return s;
+  var z = ziuaSapt(iso);
+  return z === 0 || z === 6 ? ZILE[z] : '';
+}
+function primaLucratoare(iso) {
+  while (motivNelucrator(iso)) iso = plusZile(iso, 1);
+  return iso;
+}
+
+/* Ultima zi a unui termen.
+   'zile'    – pe zile libere: nu intră nici ziua de început, nici ziua împlinirii (art. 181 alin. 1 pct. 2 CPC)
+   'saptamani', 'luni', 'ani' – se împlinește în ziua corespunzătoare; dacă luna nu o are, în ultima ei zi
+   'pline'   – zile calendaristice pline, fără prelungire (pentru termene speciale)
+   La primele patru, dacă ultima zi este nelucrătoare, termenul trece la prima zi lucrătoare. */
+function calculTermen(start, durata, regula) {
+  durata = +durata;
+  if (!esteDataISO(start) || !(durata > 0) || durata !== Math.floor(durata)) throw new Error('Data de început sau durata nu este corectă.');
+  var brut;
+  if (regula === 'pline') return { data: plusZile(start, durata), brut: plusZile(start, durata), prelungit: '' };
+  if (regula === 'saptamani') brut = plusZile(start, durata * 7);
+  else if (regula === 'luni' || regula === 'ani') {
+    var p = start.split('-').map(Number), n = p[0] * 12 + p[1] - 1 + durata * (regula === 'ani' ? 12 : 1);
+    var an = Math.floor(n / 12), luna = n % 12, ultima = new Date(Date.UTC(an, luna + 1, 0, 12)).getUTCDate();
+    brut = an + '-' + doua(luna + 1) + '-' + doua(Math.min(p[2], ultima));
+  } else brut = plusZile(start, durata + 1);
+  var fin = primaLucratoare(brut);
+  return { data: fin, brut: brut, prelungit: fin === brut ? '' : motivNelucrator(brut) };
+}
+
+/* Caută în textul soluției calea de atac și durata ei.
+   Exemplu: „Cu drept de apel în termen de 30 de zile de la comunicare.” */
+function gasesteCaleAtac(text) {
+  var t = faraDiacritice(text).toLowerCase().replace(/\s+/g, ' ');
+  var cai = '(apel|recurs|contestatie|plangere|cerere de reexaminare|reexaminare)';
+  var r = new RegExp('\\b' + cai + '\\b((?:(?!\\b' + cai + '\\b)[^.;]){0,90}?)\\b(\\d{1,3}|o|trei|cinci|zece|cincisprezece|treizeci)\\s*(?:\\([a-z ]+\\)\\s*)?(?:de\\s+)?(zile|zi|ore|luni|luna)\\s*(?:libere\\s*)?(?:de la|dela|de\\s+la data|incepand cu)\\s*(?:data\\s*)?(comunic|pronunt)');
+  var m = t.match(r);
+  if (!m) return null;
+  var cuvinte = { o: 1, trei: 3, cinci: 5, zece: 10, cincisprezece: 15, treizeci: 30 };
+  var fel = m[1] === 'cerere de reexaminare' ? 'reexaminare' : m[1];
+  var nr = +(cuvinte[m[4]] || m[4]);
+  if (m[5] === 'ore') return { fel: fel, durata: nr, unitate: 'ore', dela: m[6] === 'comunic' ? 'comunicare' : 'pronuntare' };
+  return {
+    fel: fel, durata: nr, unitate: /^lun/.test(m[5]) ? 'luni' : 'zile',
+    dela: m[6] === 'comunic' ? 'comunicare' : 'pronuntare'
+  };
+}
+/* Temelia paginii: șabloane cu protejarea textului, legătura cu serverul, ferestre, mesaje. */
+
+var S = null;                       /* starea primită de la server */
+var DEMO = window.DEMO_DOSARE || null;
+
+function brut(s) { return { h: s }; }
+function h(p) {
+  var o = p[0];
+  for (var i = 1; i < arguments.length; i++) o += pune(arguments[i]) + p[i];
+  return brut(o);
+}
+function pune(v) {
+  if (v === null || v === undefined || v === false || v === true) return '';
+  if (Array.isArray(v)) return v.map(pune).join('');
+  return v.h !== undefined ? v.h : esc(v);
+}
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+var ICOANE = {
+  azi: '<path d="M4 11.5 12 5l8 6.5V20H4zM9.5 20v-5h5v5"/>', confirmat: '<path d="M4 5h11l5 5v9H4zM8 13l2.5 2.5L15 11"/>',
+  clienti: '<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6M16 5.2a3.4 3.4 0 0 1 0 5.8M18 14.6c1.900 1 3 2.900 3 5.400"/>',
+  dosare: '<path d="M3 6h6l2 2.500h10V19H3zM3 11h18"/>', termene: '<path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7"/>',
+  sarcini: '<path d="m4 7 1.800 1.800L9 5.500M4 16l1.800 1.800L9 14.500M12.500 7.500H20M12.500 16.500H20"/>',
+  import: '<path d="M12 4v11M7.500 11 12 15.500 16.500 11M4 19.500h16"/>', setari: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  cauta: '<circle cx="11" cy="11" r="6"/><path d="m15.500 15.500 4.500 4.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  mai: '<path d="M4 7h16M4 12h16M4 17h16"/>', inapoi: '<path d="M14.500 6 8.500 12l6 6"/>', nota: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"/>'
+};
+function ic(n) { return brut('<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICOANE[n] + '</svg>'); }
+var SIGLA = brut('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h10l3 4h13v16H3z" fill="#ffc933"/><path d="M3 14h26v13H3z" fill="#fff"/><path d="m11 20 3.500 3.500L21.500 17" fill="none" stroke="#5a1226" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+
+/* Memoria browserului: doar comodități și ciorne; poate lipsi. */
+function tine(k, v) { try { if (v === null) localStorage.removeItem('dosare:' + k); else localStorage.setItem('dosare:' + k, JSON.stringify(v)); } catch (e) { /* fără memorie locală */ } }
+function tinut(k, im) { try { var v = localStorage.getItem('dosare:' + k); return v === null ? im : JSON.parse(v); } catch (e) { return im; } }
+
+function server(metoda, date) {
+  return new Promise(function (bine, rau) {
+    function gata(t) {
+      var r;
+      try { r = JSON.parse(t); } catch (e) { return rau(new Error('Răspuns neașteptat de la server.')); }
+      if (!r.ok) return rau(new Error(r.eroare));
+      if (r.r && r.r.stare && r.r.stare.clienti) { S = r.r.stare; deseneaza(); bine(r.r.r); } else bine(r.r);
+    }
+    var text = JSON.stringify(date || {});
+    if (DEMO) return setTimeout(function () { gata(DEMO.api(metoda, text)); }, 60);
+    google.script.run.withSuccessHandler(gata).withFailureHandler(function (e) {
+      rau(new Error(/network|connection|conex/i.test(e && e.message) || !navigator.onLine ? 'Nu există legătură la internet. Încearcă din nou.' : (e && e.message) || 'Serverul nu a răspuns.'));
+    }).api(metoda, text);
+  });
+}
+
+/* O acțiune cu butonul blocat cât timp lucrează și mesaj la final. */
+function fa(metoda, date, mesaj, buton) {
+  if (buton) { if (buton.disabled) return Promise.reject(new Error('')); buton.disabled = true; }
+  return server(metoda, date).then(function (r) { if (mesaj) spune(mesaj); return r; }, function (e) { spune(e.message, { eroare: true }); throw e; })
+    .finally(function () { if (buton) buton.disabled = false; });
+}
+function tacut() { /* eroarea a fost deja arătată */ }
+
+function spune(t, o) {
+  o = o || {};
+  if (!t) return;
+  var m = document.createElement('div');
+  m.className = 'msg' + (o.eroare ? ' e' : '');
+  m.setAttribute('role', o.eroare ? 'alert' : 'status');
+  m.textContent = t;
+  if (o.buton) {
+    var b = document.createElement('button');
+    b.textContent = o.buton; b.onclick = function () { m.remove(); o.cand(); };
+    m.appendChild(b);
+  }
+  var loc = $('dialog[open] .mesajeF') || $('#mesaje');
+  loc.appendChild(m);
+  setTimeout(function () { m.remove(); }, o.eroare || o.buton ? 8000 : 3500);
+}
+
+/* Ferestre. „butoane”: [[text, clasă, funcție(date, buton, fereastră)]] */
+function fereastra(titlu, corp, butoane, o) {
+  o = o || {};
+  var d = document.createElement('dialog');
+  if (o.lat) d.className = 'lat2';
+  d.setAttribute('aria-label', titlu);
+  d.innerHTML = pune(h`<header><h2>${titlu}</h2><button class="x" aria-label="Închide" type="button">${ic('x')}</button></header>
+    <div class="corp"><form class="f" method="dialog">${corp}</form><p class="er" role="alert"></p><div class="mesajeF"></div></div>${butoane && butoane.length ? h`<footer>${butoane.map(function (b, i) { return h`<button type="button" class="b ${b[1]}" data-i="${i}">${b[0]}</button>`; })}</footer>` : ''}`);
+  document.body.appendChild(d);
+  function inchide() { d.close(); }
+  d.addEventListener('close', function () { d.remove(); if (o.laInchidere) o.laInchidere(); });
+  $('.x', d).onclick = inchide;
+  $('form', d).onsubmit = function (e) { e.preventDefault(); var p = $$('footer .p', d).pop(); if (p) p.click(); };
+  $$('footer button', d).forEach(function (b) {
+    b.onclick = function () {
+      $('.er', d).textContent = '';
+      var r;
+      try { r = butoane[+b.dataset.i][2](citesteForma(d), b, d); } catch (e) { $('.er', d).textContent = e.message; return; }
+      if (r && r.then) {
+        b.disabled = true;
+        r.then(function (v) { if (v !== false) inchide(); }, function (e) { $('.er', d).textContent = e.message; $('.er', d).scrollIntoView({ block: 'nearest' }); }).finally(function () { b.disabled = false; });
+      } else if (r !== false) inchide();
+    };
+  });
+  d.showModal();
+  var prim = $('[autofocus]', d) || (window.innerWidth > 860 && $('.corp input,.corp textarea,.corp select', d));
+  if (prim) prim.focus();
+  return d;
+}
+function citesteForma(d) {
+  var o = {};
+  $$('[name]', d).forEach(function (e) {
+    if (e.type === 'checkbox') { if (e.dataset.lista) { (o[e.name] = o[e.name] || []); if (e.checked) o[e.name].push(e.value); } else o[e.name] = e.checked; }
+    else if (e.type === 'radio') { if (e.checked) o[e.name] = e.value; }
+    else o[e.name] = e.value;
+  });
+  return o;
+}
+function intreaba(titlu, text, buton, cand, rau) {
+  fereastra(titlu, h`<p>${text}</p>`, [['Renunță', '', function () {}], [buton, rau ? 'p r2' : 'p', cand]]);
+}
+function camp(nume, eticheta, v, o) {
+  o = o || {};
+  return h`<label class="c">${eticheta}<input name="${nume}" value="${v || ''}" type="${o.tip || 'text'}" ${brut(o.extra || '')} autocomplete="off">${o.ajutor ? h`<small>${o.ajutor}</small>` : ''}</label>`;
+}
+function alegere(nume, eticheta, optiuni, v, ajutor) {
+  return h`<label class="c">${eticheta}<select name="${nume}">${optiuni.map(function (x) { return h`<option value="${x[0]}" ${brut(String(x[0]) === String(v || '') ? 'selected' : '')}>${x[1]}</option>`; })}</select>${ajutor ? h`<small>${ajutor}</small>` : ''}</label>`;
+}
+function copiaza(t) {
+  function rezerva() {
+    var a = document.createElement('textarea');
+    a.value = t; ($('dialog[open]') || document.body).appendChild(a); a.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    a.remove();
+    spune(ok ? 'Textul a fost copiat.' : 'Copierea nu este permisă aici. Selectează textul și copiază-l.', { eroare: !ok });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { spune('Textul a fost copiat.'); }, rezerva);
+  else rezerva();
+}
+
+/* Ce se poate afla din starea primită: legături, termene, suprapuneri, etichete. */
+
+function gaseste(t, id) { return id ? S[t].filter(function (x) { return x.id === id; })[0] || null : null; }
+function clientul(id) { return gaseste('clienti', id); }
+function dosarul(id) { return gaseste('dosare', id); }
+function instN(c) { return S.instante[c] || c || ''; }
+function clientiiD(d) { return d.clienti.map(clientul).filter(Boolean); }
+function numeC(d) { return clientiiD(d).map(function (c) { return c.nume; }).join(', '); }
+function etapaD(d) {
+  var e = d.etape || [], v = e.filter(function (x) { return x.sedinte.some(function (s) { return s.data >= S.azi && !s.disparut; }); });
+  return v[v.length - 1] || e[e.length - 1] || null;
+}
+function instD(d) { var e = etapaD(d); return e ? e.inst : d.inst || ''; }
+function obiectD(d) { var e = etapaD(d); return (e && e.obiect) || d.obiect || ''; }
+function stadiuD(d) { var e = etapaD(d); return (e && e.stadiu) || d.stadiu || ''; }
+function partiD(d) { var e = etapaD(d); return e && e.parti.length ? e.parti : d.parti || []; }
+function nevD(d) { var i = instD(d); return !!i && S.netrecute.indexOf(i) < 0; }
+function activ(d) { return d.stare === 'activ'; }
+function solutia(s) { return solutieIntreaga(s, '\n'); }
+
+function scurteazaInst(c) {
+  return instN(c).replace('Judecătoria ', 'Jud. ').replace('Tribunalul ', 'Trib. ').replace('Curtea de Apel ', 'C.A. ').replace('Înalta Curte de Casație și Justiție', 'Înalta Curte').replace(/Sectorul (\d) București/, 'Sector $1');
+}
+/* „X c. Y”: prima parte de fiecare fel; restul se numără. */
+function titluParti(d) {
+  var p = partiD(d);
+  if (!p.length) return '';
+  var c0 = normText(p[0].calitate), alta = p.filter(function (x) { return normText(x.calitate) !== c0; })[0] || p[1];
+  if (!alta) return p[0].nume;
+  var rest = p.length - 2;
+  return p[0].nume + ' c. ' + alta.nume + (rest > 0 ? ' și ' + (rest === 1 ? 'încă o parte' : 'alte ' + plural(rest, '', 'părți')) : '');
+}
+
+function termene(dela, panala, f) {
+  var r = [];
+  S.dosare.forEach(function (d) {
+    if (!activ(d)) return;
+    (d.etape || []).forEach(function (e) {
+      e.sedinte.forEach(function (s) {
+        if (s.data >= dela && (!panala || s.data <= panala)) r.push({ fel: 'sedinta', data: s.data, ora: s.ora, d: d, inst: e.inst, complet: s.complet, s: s, titlu: 'Ședință', disparut: s.disparut, gata: !!solutia(s) });
+      });
+    });
+  });
+  S.termene.forEach(function (t) {
+    if (t.stare !== 'activ' || !t.data || t.data < dela || (panala && t.data > panala)) return;
+    var d = dosarul(t.dosarId);
+    if (d && !activ(d)) return;
+    r.push({ fel: t.tip, data: t.data, ora: t.ora, d: d, c: clientul(t.clientId), inst: t.inst || (d ? instD(d) : ''), complet: t.complet, t: t, titlu: t.titlu });
+  });
+  if (f) r = r.filter(f);
+  return r.sort(function (a, b) { return a.data === b.data ? ((a.ora || '99') < (b.ora || '99') ? -1 : (a.ora || '99') > (b.ora || '99') ? 1 : 0) : a.data < b.data ? -1 : 1; });
+}
+function prezente(l) { return l.filter(function (t) { return t.fel !== 'limita' && !t.disparut && !t.gata; }); }
+function eSuprapus(l) { var o = {}; prezente(l).forEach(function (t) { o[t.d ? t.d.id : t.t.id] = 1; }); return Object.keys(o).length > 1; }
+function peZile(l) { var o = {}; l.forEach(function (t) { (o[t.data] = o[t.data] || []).push(t); }); return o; }
+function urmatorul(d) {
+  var m = null;
+  (d.etape || []).forEach(function (e) { e.sedinte.forEach(function (s) { if (s.data >= S.azi && !s.disparut && !solutia(s) && (!m || s.data < m.data)) m = s; }); });
+  S.termene.forEach(function (t) { if (t.dosarId === d.id && t.tip === 'manual' && t.stare === 'activ' && t.data >= S.azi && (!m || t.data < m.data)) m = t; });
+  return m;
+}
+function miscarea(d) {
+  var u = '';
+  (d.etape || []).forEach(function (e) { if ((e.modificat || '').slice(0, 10) > u) u = e.modificat.slice(0, 10); e.sedinte.forEach(function (s) { if (s.data > u) u = s.data; }); });
+  return u || (d.creat || '').slice(0, 10);
+}
+function lunaMinus(iso, n) { var p = iso.split('-').map(Number), x = p[0] * 12 + p[1] - 1 - n; return Math.floor(x / 12) + '-' + doua(x % 12 + 1) + '-' + doua(Math.min(p[2], 28)); }
+function statD(d) { return activ(d) && !urmatorul(d) && miscarea(d) < lunaMinus(S.azi, S.setari.luniFaraMiscare); }
+
+function deConfirmat() { return S.candidati.filter(function (k) { return k.stare === 'asteapta'; }); }
+function clientiPropusi() { return S.dosare.filter(function (d) { return activ(d) && d.propus && !d.clienti.length && clientul(d.propus); }); }
+function noutati() { return S.modificari.filter(function (m) { return !m.vazut && dosarul(m.dosarId); }).sort(function (a, b) { return a.la < b.la ? 1 : -1; }); }
+function propuneri() { return S.termene.filter(function (t) { var d = dosarul(t.dosarId); return t.stare === 'propus' && (!d || activ(d)); }); }
+function sarciniD() { return S.sarcini.filter(function (s) { return !s.gata; }).sort(function (a, b) { return (a.limita || '9') < (b.limita || '9') ? -1 : 1; }); }
+
+function candva(iso) {
+  var n = zileIntre(S.azi, iso);
+  return n === 0 ? 'azi' : n === 1 ? 'mâine' : n === -1 ? 'ieri' : n > 1 ? 'peste ' + plural(n, 'zi', 'zile') : 'acum ' + plural(-n, 'zi', 'zile');
+}
+function ziScurt(iso) { var d = dinISO(iso); return ZILE[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + LUNI[d.getUTCMonth()]; }
+function laMoment(s) { return s ? (s.slice(0, 10) === S.azi ? 'azi' : s.slice(0, 10) === plusZile(S.azi, -1) ? 'ieri' : dataScurta(s)) + ', ora ' + s.slice(11, 16) : 'niciodată'; }
+function mare(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function bani(n, m) { return Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 2 }) + (m === 'EUR' ? ' €' : ' lei'); }
+
+/* Titlul zilei: ce trebuie să știe avocatul întâi. */
+function constatare() {
+  var l = prezente(termene(S.azi, plusZile(S.azi, 13))), z = peZile(l), azi = z[S.azi] || [];
+  function minute(o) { return o ? +o.slice(0, 2) * 60 + +o.slice(3) : null; }
+  function unde(t) { return t.inst ? instN(t.inst) : t.titlu; }
+  if (azi.length === 1) return { t: 'Azi ai o ședință' + (azi[0].ora ? ', la ' + azi[0].ora : ''), s: [unde(azi[0]), azi[0].d && (numeC(azi[0].d) || azi[0].d.numar)].filter(Boolean).join(', ') + '.' };
+  if (azi.length > 1) return { t: 'Azi ai ' + plural(azi.length, '', 'ședințe') + (azi[0].ora ? ', prima la ' + azi[0].ora : ''), s: azi.map(function (t) { return (t.ora ? t.ora + ' ' : '') + unde(t); }).join(', apoi ') + '.' };
+  var zs = Object.keys(z).sort().filter(function (d) { return eSuprapus(z[d]); })[0];
+  if (zs) {
+    var a = z[zs], locuri = {};
+    a.forEach(function (t) { locuri[t.inst || t.titlu] = 1; });
+    var dif = a.length === 2 && a[0].ora && a[1].ora ? minute(a[1].ora) - minute(a[0].ora) : null;
+    return {
+      t: mare(ziScurt(zs)) + ', ai ' + plural(a.length, '', 'ședințe') + (dif === 0 ? ' la aceeași oră' : dif !== null && dif < 180 ? ' la ' + (dif < 60 ? plural(dif, 'minut', 'minute') : dif === 60 ? 'o oră' : Math.floor(dif / 60) + 'h' + (dif % 60 ? doua(dif % 60) : '')) + ' distanță' : ''),
+      s: a.map(function (t) { return (t.ora ? t.ora + ' ' : '') + unde(t); }).join(' și ') + '. ' + (Object.keys(locuri).length > 1 ? 'Sunt în locuri diferite: ai timp să ceri substituire.' : 'Sunt în același loc.')
+    };
+  }
+  if (l.length) return { t: 'Următoarea ședință este ' + (zileIntre(S.azi, l[0].data) === 1 ? 'mâine' : ziScurt(l[0].data)) + (l[0].ora ? ', la ' + l[0].ora : ''), s: [unde(l[0]), l[0].d && (numeC(l[0].d) || l[0].d.numar)].filter(Boolean).join(', ') + '.' };
+  var urm = prezente(termene(S.azi))[0];
+  if (urm) return { t: 'Două săptămâni fără ședințe', s: 'Următoarea este ' + ziScurt(urm.data) + ', la ' + unde(urm) + '.' };
+  return { t: S.dosare.length ? 'Nicio ședință fixată' : 'Bun venit', s: S.dosare.length ? 'Când apare un termen pe portal, îl vezi aici.' : 'Începe cu importul dosarelor pe care le ai deja sau adaugă primul client.' };
+}
+
+/* Paginile. Fiecare întoarce HTML; acțiunile sunt în 4-actiuni.js, legate prin data-a. */
+
+var ruta = { p: 'azi' }, filtre = {}, alese = {};
+var MENIU = [['azi', 'Azi'], ['confirmat', 'De confirmat'], ['clienti', 'Clienți'], ['dosare', 'Dosare'], ['termene', 'Termene'], ['sarcini', 'Sarcini'], ['import', 'Import'], ['setari', 'Setări']];
+
+function numarMeniu(p) {
+  if (p === 'confirmat') return deConfirmat().length + clientiPropusi().length;
+  if (p === 'azi') return noutati().length;
+  if (p === 'sarcini') return S.sarcini.filter(function (s) { return !s.gata && s.limita && s.limita <= S.azi; }).length;
+  return 0;
+}
+function radacina(p) { return { client: 'clienti', dosar: 'dosare' }[p] || p; }
+
+function cadru(corp) {
+  var act = radacina(ruta.p), v = S.rulare && !S.rulare.gata, eAzi = act === 'azi';
+  function buton(x, jos) {
+    var n = numarMeniu(x[0]);
+    return h`<button data-a="mergi" data-p="${x[0]}" ${brut(act === x[0] ? 'aria-current="page"' : '')}>${ic(x[0])}<span>${jos || x[1]}</span>${n ? h`<b>${n}</b>` : ''}</button>`;
+  }
+  var maiN = numarMeniu('confirmat');
+  return h`${DEMO ? h`<div class="demo">Demonstrație cu persoane și dosare inventate. <button data-a="demoVerifica">Simulează o verificare a portalului</button></div>` : ''}
+  <div class="app"><nav class="lat" aria-label="Meniu"><div class="marca">${SIGLA}Dosare</div>${MENIU.map(function (x) { return buton(x); })}
+    <div class="stareV"><strong>${v ? 'Se verifică portalul' : 'Portal verificat'}</strong><span id="mers">${v ? S.rulare.loc + ' din ' + S.rulare.total : laMoment(S.stare.ultimaReusita)}</span></div></nav>
+  <div><div class="sus ${eAzi ? 'pevin' : ''}"><div class="cauta">${ic('cauta')}<input id="cauta" type="search" placeholder="Caută client, număr, notă" aria-label="Caută" autocomplete="off"><div id="gasite"></div></div>
+    <button class="b p" data-a="adauga" aria-label="Adaugă">${ic('plus')}<span>Adaugă</span></button></div><main id="pag">${corp}</main></div></div>
+  <nav class="jos" aria-label="Meniu">${buton(['azi'], 'Azi')}${buton(['dosare'], 'Dosare')}${buton(['termene'], 'Termene')}${buton(['sarcini'], 'Sarcini')}
+    <button data-a="maiMult" ${brut(['azi', 'dosare', 'termene', 'sarcini'].indexOf(act) < 0 ? 'aria-current="page"' : '')}>${ic('mai')}<span>Mai mult</span>${maiN ? h`<b>${maiN}</b>` : ''}</button></nav>`;
+}
+
+/* ---------- Azi ---------- */
+function pagAzi() {
+  var c = constatare(), z = peZile(termene(S.azi, plusZile(S.azi, 13))), zile = [];
+  for (var i = 0; i < 14; i++) zile.push(plusZile(S.azi, i));
+  var nou = noutati(), lim = termene(plusZile(S.azi, -30), plusZile(S.azi, 30), function (t) { return t.fel === 'limita'; }), prop = propuneri();
+  var sar = sarciniD().filter(function (s) { return s.limita && s.limita <= plusZile(S.azi, 7); }), conf = deConfirmat().length, pro = clientiPropusi().length;
+  var st = S.stare, vechi = S.dosare.length && (!st.ultimaReusita || zileIntre(st.ultimaReusita.slice(0, 10), S.azi) >= 2), er = S.rulare && S.rulare.gata && S.rulare.erori.length;
+  return h`<section class="vin erou"><h1>${c.t}</h1><p>${c.s}</p>
+    <div class="condica" role="list">${zile.map(function (d) {
+      var l = z[d] || [], x = dinISO(d), nel = motivNelucrator(d), arata = l.slice(0, 3);
+      return h`<button role="listitem" class="zi ${d === S.azi ? 'azi' : eSuprapus(l) ? 'supra' : nel && !l.length ? 'liber' : ''}" data-a="ziua" data-d="${d}" aria-label="${dataLunga(d)}: ${l.length ? plural(l.length, 'termen', 'termene') : 'nimic'}">
+        <header>${d === S.azi ? 'azi' : ZILE[x.getUTCDay()].slice(0, 3)}<b>${x.getUTCDate()}</b></header>
+        ${arata.map(function (t) { return h`<span class="pas ${t.fel === 'limita' ? 'lim' : ''}"><b>${t.fel === 'limita' ? 'Limită' : t.ora || 'fără oră'}</b><span>${t.d ? clientScurt(t.d) : t.titlu}</span></span>`; })}
+        ${l.length > 3 ? h`<span class="rest">și încă ${l.length - 3}</span>` : ''}${nel && !l.length && ZILE.indexOf(nel) < 0 ? h`<span class="rest">${nel}</span>` : ''}</button>`;
+    })}</div></section>
+  <div class="pag">${vechi || (st.pasiGresiti || []).length ? h`<div class="avert ros" style="margin-top:20px"><div><b>${vechi ? 'Portalul nu a fost verificat de cel puțin două zile.' : 'Ultima verificare nu s-a încheiat complet.'}</b> ${vechi ? 'Datele pot fi vechi; uită-te direct pe portal la dosarele cu termen apropiat.' : st.pasiGresiti.join('; ')}</div><button class="b" data-a="verificaAcum">Verifică acum</button></div>` : ''}
+  ${!S.dosare.length ? inceput() : h`<div class="doi"><section><div class="titlu"><h2>Ce s-a schimbat${nou.length ? ' (' + nou.length + ')' : ''}</h2>${nou.length > 1 ? h`<button class="b l" data-a="vazutTot">Le-am văzut pe toate</button>` : ''}</div>
+    <div class="foaie">${nou.length ? nou.slice(0, 40).map(function (m) { return randNoutate(m, true); }) : h`<div class="gol"><b>Nicio noutate</b><span>Ultima verificare a portalului: ${laMoment(st.ultimaReusita)}. Dacă apare ceva, primești și un e-mail.</span></div>`}</div></section>
+  <section>${conf + pro ? h`<button class="avert" style="width:100%" data-a="mergi" data-p="confirmat"><span><b>${plural(conf + pro, 'dosar așteaptă', 'dosare așteaptă')} răspunsul tău</b><br>${[conf && plural(conf, 'găsit', 'găsite') + ' după numele clienților', pro && pro + ' cu client propus'].filter(Boolean).join(', ')}</span></button>` : ''}
+    <div class="titlu"><h2>De făcut</h2></div><div class="foaie">
+    ${prop.map(function (t) { var d = dosarul(t.dosarId); return h`<div class="rind"><div><span class="et gal">${t.data ? 'De confirmat' : 'Când s-a comunicat?'}</span><div class="tare" style="margin-top:4px">${t.titlu}</div><div class="sec mic">${d ? h`${clientScurt(d)}, ${d.numar}` : ''}</div></div><button class="b s g" data-a="limita" data-id="${t.id}">Completează</button></div>`; })}
+    ${lim.map(randLimita)}${sar.map(randSarcina)}
+    ${!prop.length && !lim.length && !sar.length ? h`<div class="gol"><b>Nimic urgent</b><span>Aici apar termenele de apel și sarcinile din următoarele zile.</span></div>` : ''}</div>
+    ${er ? h`<p class="mic sec" style="margin-top:14px">La ultima verificare, ${plural(S.rulare.erori.length, 'cerere nu a reușit', 'cereri nu au reușit')}. Se reiau la următoarea. <button class="b l s" data-a="mergi" data-p="setari">Vezi jurnalul</button></p>` : ''}</section></div>`}</div>`;
+}
+function inceput() {
+  return h`<div class="doi"><div class="foaie"><h2>Adu dosarele pe care le ai</h2><p style="margin:8px 0 16px">Din foi Google sau dintr-un tabel lipit. Vezi ce intră înainte să se salveze ceva.</p><button class="b p" data-a="mergi" data-p="import">Deschide importul</button></div>
+  <div class="foaie" style="margin-top:0"><h2>Sau începe cu un client</h2><p style="margin:8px 0 16px">Aplicația îi caută singură dosarele pe portal.</p><button class="b" data-a="clientNou">Adaugă un client</button></div></div>`;
+}
+function clientScurt(d) { var c = clientiiD(d)[0]; return c ? c.nume + (d.clienti.length > 1 ? ' +' + (d.clienti.length - 1) : '') : (partiD(d)[0] || {}).nume || d.numar; }
+function randNoutate(m, cuDosar) {
+  var d = dosarul(m.dosarId), sol = m.fel === 'solutie';
+  return h`<div class="rind" style="align-items:start"><div>${cuDosar && d ? h`<button class="leg" data-a="dosar" data-id="${d.id}">${clientScurt(d)}</button> <span class="sec mic">${d.numar}, ${scurteazaInst(m.inst)}</span>` : h`<span class="sec mic">${laMoment(m.la)}${m.inst ? ', ' + instN(m.inst) : ''}</span>`}
+    <div class="vn"><span>${m.titlu}</span>${m.vechi ? h`<del>${m.vechi}</del>` : ''}${m.nou ? h`<ins class="${sol ? 'sol' : ''}">${m.nou}</ins>` : ''}</div></div>
+    ${m.vazut ? '' : h`<button class="b s" data-a="vazut" data-id="${m.id}">Am văzut</button>`}</div>`;
+}
+function randLimita(t) {
+  var trecut = t.data < S.azi, n = zileIntre(S.azi, t.data);
+  return h`<div class="rind"><div><div class="tare">${t.titlu}</div><div class="sec mic">${t.d ? h`<button class="leg" data-a="dosar" data-id="${t.d.id}">${clientScurt(t.d)}</button>, ${t.d.numar}` : t.c ? t.c.nume : ''}</div>
+    <div class="${n <= 3 ? 'rosu tare' : ''}">${dataLunga(t.data)}, ${trecut ? 'depășit ' + candva(t.data) : candva(t.data)}</div></div><div class="sir"><button class="b s" data-a="limita" data-id="${t.t.id}">Deschide</button></div></div>`;
+}
+function randSarcina(s) {
+  var d = dosarul(s.dosarId), c = clientul(s.clientId), t = !s.gata && s.limita && s.limita < S.azi;
+  return h`<div class="rind"><label class="bif"><input type="checkbox" data-a="bifeaza" data-id="${s.id}" ${brut(s.gata ? 'checked' : '')}><span><span class="tare">${s.text}</span><br><span class="mic ${t ? 'rosu tare' : 'sec'}">${[s.limita && mare(candva(s.limita)) + ', ' + ziScurt(s.limita), d ? clientScurt(d) + ', ' + d.numar : c && c.nume].filter(Boolean).join(' · ')}</span></span></label>
+    <button class="b l s" data-a="sarcina" data-id="${s.id}">Schimbă</button></div>`;
+}
+
+/* ---------- De confirmat ---------- */
+function pagConfirmat() {
+  var f = filtre.conf || (filtre.conf = { c: '', an: '' }), toate = deConfirmat(), pro = clientiPropusi();
+  var l = toate.filter(function (k) { return (!f.c || k.clientId === f.c) && (!f.an || (k.numar.match(/\/(\d{4})/) || [])[1] < f.an); }).sort(function (a, b) { return (b.urmator || '') < (a.urmator || '') ? -1 : (b.urmator || '') > (a.urmator || '') ? 1 : (b.data || '') < (a.data || '') ? -1 : 1; });
+  var cl = {}; toate.forEach(function (k) { cl[k.clientId] = (cl[k.clientId] || 0) + 1; });
+  var ales = l.filter(function (k) { return alese[k.id]; }).length, resp = S.candidati.filter(function (k) { return k.stare === 'respins'; });
+  return h`<div class="pag"><div class="cap"><h1>De confirmat</h1></div>
+  ${pro.length ? h`<section class="sectiune"><div class="titlu"><h2>Client propus la import (${pro.length})</h2><button class="b s" data-a="propusiDa">Toate propunerile sunt corecte</button></div><div class="foaie">${pro.map(function (d) {
+    return h`<div class="rind"><div><button class="leg" data-a="dosar" data-id="${d.id}">${d.numar}</button> <span class="sec mic">${instN(instD(d))}</span><div class="sec">${titluParti(d)}</div><div>Clientul este <b>${clientul(d.propus).nume}</b>?</div></div>
+    <div class="sir"><button class="b s p" data-a="propusDa" data-id="${d.id}">Da</button><button class="b s" data-a="propusNu" data-id="${d.id}">Nu</button></div></div>`; })}</div></section>` : ''}
+  <section class="sectiune"><div class="titlu"><h2>Dosare noi găsite pe portal (${toate.length})</h2></div>
+  ${toate.length ? h`<p class="sec" style="margin-bottom:14px;max-width:70ch">Portalul nu arată CNP sau CUI, deci numai tu poți spune dacă este clientul tău sau alt om cu același nume.</p>
+  <div class="filtre"><select id="fc" data-f="conf.c" aria-label="Client"><option value="">Toți clienții</option>${Object.keys(cl).map(function (id) { return h`<option value="${id}" ${brut(f.c === id ? 'selected' : '')}>${(clientul(id) || {}).nume} (${cl[id]})</option>`; })}</select>
+    <select id="fa" data-f="conf.an" aria-label="Vechime"><option value="">Orice an</option>${[2, 5, 10].map(function (n) { var a = +S.azi.slice(0, 4) - n; return h`<option value="${a}" ${brut(String(a) === f.an ? 'selected' : '')}>Înregistrate înainte de ${a}</option>`; })}</select>
+    <button class="b" data-a="alegeTot" data-ids="${l.map(function (k) { return k.id; }).join(' ')}">${ales === l.length && l.length ? 'Nu mai alege niciunul' : 'Alege tot ce se vede (' + l.length + ')'}</button>
+    ${ales ? h`<button class="b p" data-a="candDaMulti">Ale clientului (${ales})</button><button class="b r" data-a="candNuMulti">Alți oameni (${ales})</button>` : ''}</div>
+  <div class="foaie">${l.slice(0, 150).map(function (k) {
+    var c = clientul(k.clientId) || {}, acelasi = (k.parti || []).filter(function (p) { return numeSePotriveste(k.cautat || c.nume || '', p.nume); });
+    return h`<div class="rind" style="align-items:start"><div style="display:flex;gap:14px"><input class="bx" style="margin-top:3px" type="checkbox" aria-label="Alege ${k.numar}" data-a="alege" data-id="${k.id}" ${brut(alese[k.id] ? 'checked' : '')}><div><span class="nr">${k.numar}</span> <span class="sec">${instN(k.inst)}${k.stadiu ? ', ' + k.stadiu : ''}</span>
+      <div>Găsit după <b>${c.nume}</b>${acelasi.length ? h`, apare ca <b>${acelasi[0].nume}</b>${acelasi[0].calitate ? ' (' + acelasi[0].calitate.toLowerCase() + ')' : ''}` : ''}</div>
+      ${k.redus ? h`<div class="sec mic">Detaliile s-au șters după 30 de zile. Dosarul se poate vedea pe portal.</div>` : h`<div class="sec mic">${mare(k.obiect || 'fără obiect')}. ${(k.parti || []).filter(function (p) { return acelasi.indexOf(p) < 0; }).slice(0, 4).map(function (p) { return p.nume; }).join('; ')}${k.nrParti > 5 ? ' și alții' : ''}</div>`}
+      ${k.urmator ? h`<span class="et alb">Termen ${dataScurta(k.urmator)}</span>` : ''} ${S.netrecute.indexOf(k.inst) < 0 ? h`<span class="et gal">Instanță neverificată automat</span>` : ''}</div></div>
+      <div class="sir"><button class="b s p" data-a="candDa" data-id="${k.id}">Este al clientului</button><button class="b s" data-a="candNu" data-id="${k.id}">Alt om</button></div></div>`; })}
+    ${l.length > 150 ? h`<p class="sec" style="padding-top:14px">Se văd primele 150 din ${l.length}. Restrânge lista cu filtrele.</p>` : ''}</div>`
+  : h`<div class="foaie"><div class="gol"><b>Nimic de confirmat</b><span>Când apare pe portal un dosar pe numele unui client, îl vezi aici și primești un e-mail.</span></div></div>`}</section>
+  ${resp.length ? h`<details style="margin-top:22px"><summary class="tare" style="cursor:pointer;min-height:44px">Respinse (${resp.length})</summary><div class="foaie">${resp.slice(0, 100).map(function (k) { return h`<div class="rind"><span>${k.numar} <span class="sec">${instN(k.inst)}, ${(clientul(k.clientId) || {}).nume}</span></span><button class="b l s" data-a="candInapoi" data-id="${k.id}">Pune înapoi</button></div>`; })}</div></details>` : ''}</div>`;
+}
+
+/* ---------- Clienți ---------- */
+function pagClienti() {
+  var f = filtre.cl || (filtre.cl = { q: '', s: 'activ' }), q = normText(f.q);
+  var l = S.clienti.filter(function (c) { return (f.s === 'toti' || !!c.activ === (f.s === 'activ')) && (!q || normText([c.nume].concat(c.variante || []).join(' ')).indexOf(q) >= 0); })
+    .map(function (c) { var d = S.dosare.filter(function (x) { return activ(x) && x.clienti.indexOf(c.id) >= 0; }), u = d.map(urmatorul).filter(Boolean).sort(function (a, b) { return a.data < b.data ? -1 : 1; })[0]; return { c: c, n: d.length, u: u }; })
+    .sort(function (a, b) { return a.c.nume.localeCompare(b.c.nume, 'ro'); });
+  return h`<div class="pag"><div class="cap"><h1>Clienți</h1><button class="b" data-a="clientNou">${ic('plus')}Client nou</button></div>
+  <div class="filtre"><input id="cq" type="search" data-f="cl.q" value="${f.q}" placeholder="Caută după nume" aria-label="Caută client"><div class="seg">${[['activ', 'Activi'], ['incheiat', 'Încheiați'], ['toti', 'Toți']].map(function (x) { return h`<button data-a="filtru" data-f="cl.s" data-v="${x[0]}" aria-pressed="${String(f.s === x[0])}">${x[1]}</button>`; })}</div></div>
+  ${l.length ? h`<div class="tabel"><table><thead><tr><th>Client</th><th style="width:24%">Dosare în curs</th><th style="width:30%">Termen următor</th></tr></thead><tbody>${l.map(function (x) {
+    return h`<tr data-a="client" data-id="${x.c.id}" tabindex="0"><td class="tare">${x.c.nume}</td><td>${plural(x.n, 'dosar', 'dosare')}</td><td>${x.u ? h`${ziScurt(x.u.data)}${x.u.ora ? ', ' + x.u.ora : ''}` : h`<span class="sec">fără termen</span>`}</td></tr>`; })}</tbody></table></div>`
+  : h`<div class="foaie"><div class="gol"><b>${S.clienti.length ? 'Niciun client pentru acest filtru' : 'Încă nu ai clienți'}</b></div></div>`}</div>`;
+}
+function pagClient() {
+  var c = clientul(ruta.id);
+  if (!c) return lipsa();
+  var ale = S.dosare.filter(function (d) { return d.clienti.indexOf(c.id) >= 0; }), ids = {}; ale.forEach(function (d) { ids[d.id] = 1; });
+  var note = S.note.filter(function (n) { return n.clientId === c.id || ids[n.dosarId]; }), sar = S.sarcini.filter(function (s) { return s.clientId === c.id || ids[s.dosarId]; });
+  var conf = deConfirmat().filter(function (k) { return k.clientId === c.id; }).length, on = { RON: [0, 0], EUR: [0, 0] };
+  ale.forEach(function (d) { if (d.onorariu) { on[d.onorariu.moneda][0] += d.onorariu.suma; d.onorariu.plati.forEach(function (p) { on[d.onorariu.moneda][1] += p.suma; }); } });
+  var rest = Object.keys(on).filter(function (m) { return on[m][0] || on[m][1]; });
+  return h`<div class="pag">${inapoi('clienti', 'Clienți')}<div class="cap"><div><h1>${c.nume}</h1><p class="sec" style="margin-top:6px">${[c.tip === 'pj' ? 'Persoană juridică' : 'Persoană fizică', !c.activ && 'colaborare încheiată'].filter(Boolean).join(', ')}</p></div>
+    <div class="sir"><button class="b" data-a="notaNoua" data-c="${c.id}">Notă</button><button class="b" data-a="clientCauta" data-id="${c.id}">Caută dosare pe portal</button><button class="b" data-a="clientEdit" data-id="${c.id}">Modifică</button></div></div>
+  ${conf ? h`<div class="avert"><div><b>${plural(conf, 'dosar găsit', 'dosare găsite')}</b> pe acest nume așteaptă confirmarea ta.</div><button class="b g" data-a="confClient" data-id="${c.id}">Vezi</button></div>` : ''}
+  <div class="doi" style="padding-top:0"><div><div class="titlu"><h2>Dosare (${ale.length})</h2><button class="b l" data-a="dosarNou" data-c="${c.id}">Adaugă dosar</button></div><div class="foaie">${ale.length ? ale.sort(function (a, b) { return (activ(b) - activ(a)) || (((urmatorul(a) || {}).data || '9') < ((urmatorul(b) || {}).data || '9') ? -1 : 1); }).map(randDosar) : h`<div class="gol"><b>Niciun dosar</b></div>`}</div>
+    <div class="titlu" style="margin-top:24px"><h2>Note (${note.length})</h2></div>${listaNote(note, true)}</div>
+  <div><div class="titlu"><h2>Date</h2></div><div class="foaie"><dl class="date">${[['Telefon', c.tel ? h`<a href="tel:${c.tel.replace(/[^\d+]/g, '')}">${c.tel}</a>` : ''], ['E-mail', c.email ? h`<a href="mailto:${c.email}">${c.email}</a>` : ''], ['Nume căutate', h`${[c.nume].concat(c.variante || []).join('; ')}${c.cauta === false ? h`<br><span class="et gal">căutarea este oprită</span>` : ''}`], ['Observații', c.obs]].map(function (x) { return h`<dt>${x[0]}</dt><dd>${pune(x[1]) ? x[1] : h`<span class="sec">necompletat</span>`}</dd>`; })}</dl></div>
+    ${rest.length ? h`<div class="foaie"><h3>Onorarii</h3>${rest.map(function (m) { return h`<p class="suma" style="margin-top:6px">${bani(on[m][0] - on[m][1], m)}</p><p class="sec">de încasat din ${bani(on[m][0], m)} conveniți</p>`; })}</div>` : ''}
+    <div class="titlu" style="margin-top:24px"><h2>Sarcini</h2><button class="b l" data-a="sarcinaNoua" data-c="${c.id}">Adaugă</button></div><div class="foaie">${sar.length ? sar.sort(function (a, b) { return (a.gata - b.gata) || ((a.limita || '9') < (b.limita || '9') ? -1 : 1); }).map(randSarcina) : h`<p class="sec">Nicio sarcină.</p>`}</div></div></div></div>`;
+}
+function inapoi(p, t) { return h`<button class="b l" style="margin-left:-10px" data-a="mergi" data-p="${p}">${ic('inapoi')}${t}</button>`; }
+function lipsa() { return h`<div class="pag"><div class="foaie"><div class="gol"><b>Nu mai există</b><button class="b" data-a="mergi" data-p="azi">Înapoi la Azi</button></div></div></div>`; }
+function randDosar(d) {
+  var u = urmatorul(d);
+  return h`<button class="rind" data-a="dosar" data-id="${d.id}"><span><span class="tare">${d.numar}</span> <span class="sec">${scurteazaInst(instD(d))}</span><br><span class="sec mic">${mare(obiectD(d) || titluParti(d) || 'fără obiect')}</span> ${etichete(d)}</span><span>${!activ(d) ? '' : u ? h`<b>${ziScurt(u.data)}</b>` : h`<span class="sec">fără termen</span>`}</span></button>`;
+}
+function etichete(d) {
+  return h`${!activ(d) ? h`<span class="et">Mandat încheiat</span>` : h`${nevD(d) ? h`<span class="et gal">Neverificat automat</span>` : ''} ${d.urmarit === false ? h`<span class="et">Urmărire oprită</span>` : ''} ${statD(d) ? h`<span class="et ros">Fără mișcare</span>` : ''} ${(S.citiri[d.id] || {}).gol && !d.etape.length && !nevD(d) ? h`<span class="et ros">Negăsit pe portal</span>` : ''}`}`;
+}
+function listaNote(l, cuDosar) {
+  if (!l.length) return h`<div class="foaie"><p class="sec">Nicio notă încă.</p></div>`;
+  return h`<div class="foaie">${l.slice().sort(function (a, b) { return a.creat < b.creat ? 1 : -1; }).map(function (n) { return nota(n, cuDosar); })}</div>`;
+}
+function sedintaDin(id) { var r = null; S.dosare.some(function (d) { return (d.etape || []).some(function (e) { return e.sedinte.some(function (s) { if (s.id === id) r = s; return r; }); }); }); return r; }
+function nota(n, cuDosar) {
+  var d = dosarul(n.dosarId), s = n.sedintaId && cuDosar !== 'termen' ? sedintaDin(n.sedintaId) || gaseste('termene', n.sedintaId) : null;
+  return h`<div class="nota">${n.text}<footer><span>${laMoment(n.creat)}${n.modificat ? ', modificată' : ''}${s ? ', la termenul din ' + dataScurta(s.data) : ''}</span>${cuDosar === true && d ? h`<button data-a="dosar" data-id="${d.id}">${d.numar}</button>` : ''}<button data-a="nota" data-id="${n.id}">Modifică</button></footer></div>`;
+}
+
+/* ---------- Dosare ---------- */
+function pagDosare() {
+  var f = filtre.ds || (filtre.ds = { q: '', c: '', i: '', st: '', s: 'activ' }), q = normText(f.q), inst = {}, stad = {};
+  S.dosare.forEach(function (d) { if (instD(d)) inst[instD(d)] = 1; if (stadiuD(d)) stad[stadiuD(d)] = 1; });
+  var l = S.dosare.filter(function (d) {
+    if (f.s === 'incheiat' ? activ(d) : f.s !== 'toate' && !activ(d)) return false;
+    if ((f.s === 'fara' && d.clienti.length) || (f.s === 'nev' && !nevD(d)) || (f.s === 'stat' && !statD(d))) return false;
+    if ((f.c && d.clienti.indexOf(f.c) < 0) || (f.i && instD(d) !== f.i) || (f.st && stadiuD(d) !== f.st)) return false;
+    return !q || normText([d.numar, numeC(d), obiectD(d)].concat(partiD(d).map(function (p) { return p.nume; })).join(' ')).indexOf(q) >= 0;
+  }).map(function (d) { return { d: d, u: urmatorul(d) }; }).sort(function (a, b) { var x = (a.u || {}).data || '9', y = (b.u || {}).data || '9'; return x === y ? (a.d.numar < b.d.numar ? -1 : 1) : x < y ? -1 : 1; });
+  var ales = l.filter(function (x) { return alese[x.d.id]; });
+  function opt(o, v, nume, gol) { return h`<option value="">${gol}</option>${Object.keys(o).sort(function (a, b) { return nume(a).localeCompare(nume(b), 'ro'); }).map(function (k) { return h`<option value="${k}" ${brut(v === k ? 'selected' : '')}>${nume(k)}</option>`; })}`; }
+  var cl = {}; S.dosare.forEach(function (d) { d.clienti.forEach(function (c) { cl[c] = 1; }); });
+  var lim = filtre.dsLim || 100;
+  return h`<div class="pag"><div class="cap"><h1>Dosare</h1><button class="b" data-a="dosarNou">${ic('plus')}Dosar nou</button></div>
+  <div class="filtre"><input id="dq" type="search" data-f="ds.q" value="${f.q}" placeholder="Număr, parte, obiect" aria-label="Caută dosar">
+    <select id="ds" data-f="ds.s" aria-label="Stare">${[['activ', 'În curs'], ['fara', 'Fără client'], ['nev', 'Neverificate automat'], ['stat', 'Fără mișcare'], ['incheiat', 'Mandat încheiat'], ['toate', 'Toate']].map(function (x) { return h`<option value="${x[0]}" ${brut(f.s === x[0] ? 'selected' : '')}>${x[1]}</option>`; })}</select>
+    <select id="dc" data-f="ds.c" aria-label="Client">${opt(cl, f.c, function (k) { return (clientul(k) || {}).nume || ''; }, 'Orice client')}</select>
+    <select id="di" data-f="ds.i" aria-label="Instanță">${opt(inst, f.i, instN, 'Orice instanță')}</select>
+    <select id="dst" data-f="ds.st" aria-label="Stadiu">${opt(stad, f.st, String, 'Orice stadiu')}</select></div>
+  <div class="titlu"><span class="sec">${plural(l.length, 'dosar', 'dosare')}</span>${ales.length ? h`<div class="sir"><b>${ales.length} alese</b><button class="b s" data-a="grupClient">Alege clientul</button><button class="b s" data-a="grupStare" data-v="${f.s === 'incheiat' ? 'activ' : 'incheiat'}">${f.s === 'incheiat' ? 'Redeschide' : 'Mandat încheiat'}</button></div>` : ''}</div>
+  ${l.length ? h`<div class="tabel"><table><thead><tr><th class="ing"><input class="bx" type="checkbox" aria-label="Alege toate" data-a="alegeTot" data-ids="${l.map(function (x) { return x.d.id; }).join(' ')}" ${brut(ales.length === l.length ? 'checked' : '')}></th><th style="width:30%">Dosar</th><th>Client și obiect</th><th style="width:20%">Termen următor</th></tr></thead><tbody>${l.slice(0, lim).map(function (x) {
+    var d = x.d, c = numeC(d);
+    return h`<tr data-a="dosar" data-id="${d.id}" tabindex="0"><td class="ing"><input class="bx" type="checkbox" aria-label="Alege ${d.numar}" data-a="alege" data-id="${d.id}" ${brut(alese[d.id] ? 'checked' : '')}></td><td><span class="nr">${d.numar}</span><br><span class="sec mic">${instN(instD(d)) || 'instanță necunoscută'}${stadiuD(d) ? ', ' + stadiuD(d) : ''}</span></td>
+      <td><span class="${c ? 'tare' : 'sec'}">${c || 'Fără client'}</span><br><span class="sec mic">${mare(obiectD(d) || titluParti(d))}</span> ${etichete(d)}</td><td>${x.u ? h`<b>${ziScurt(x.u.data)}</b><br><span class="sec mic">${[x.u.ora, candva(x.u.data)].filter(Boolean).join(', ')}</span>` : h`<span class="sec">fără termen</span>`}</td></tr>`; })}</tbody></table></div>
+    ${l.length > lim ? h`<p style="text-align:center;margin-top:16px"><button class="b" data-a="maiMulte">Arată încă ${Math.min(100, l.length - lim)}</button></p>` : ''}`
+  : h`<div class="foaie"><div class="gol"><b>${S.dosare.length ? 'Niciun dosar pentru aceste filtre' : 'Încă nu ai dosare'}</b>${S.dosare.length ? h`<button class="b" data-a="stergeFiltre">Șterge filtrele</button>` : ''}</div></div>`}</div>`;
+}
+
+var FILE = [['rezumat', 'Rezumat'], ['termene', 'Termene'], ['limite', 'Termene limită'], ['note', 'Note'], ['sarcini', 'Sarcini'], ['istoric', 'Istoric'], ['onorariu', 'Onorariu']];
+function pagDosar() {
+  var d = dosarul(ruta.id);
+  if (!d) return lipsa();
+  var fila = ruta.f || 'termene', e = etapaD(d), u = urmatorul(d), cit = S.citiri[d.id] || {}, mele = S.termene.filter(function (t) { return t.dosarId === d.id; });
+  var nr = { note: S.note.filter(function (n) { return n.dosarId === d.id; }).length, sarcini: S.sarcini.filter(function (s) { return s.dosarId === d.id && !s.gata; }).length, limite: mele.filter(function (t) { return t.tip === 'limita' && (t.stare === 'activ' || t.stare === 'propus'); }).length, istoric: S.modificari.filter(function (m) { return m.dosarId === d.id; }).length };
+  var prop = mele.filter(function (t) { return t.stare === 'propus'; });
+  return h`<div class="pag">${inapoi('dosare', 'Dosare')}<div class="dcap"><div class="sir" style="justify-content:space-between"><h1>${d.numar}</h1><div class="sir"><button class="b" data-a="notaNoua" data-d="${d.id}">Notă</button>${u ? h`<button class="b" data-a="fisa" data-id="${d.id}">Fișa de ședință</button>` : ''}<button class="b" data-a="mesaj" data-id="${d.id}">Mesaj client</button><button class="b" data-a="dosarMeniu" data-id="${d.id}">Mai multe</button></div></div>
+    <p class="parti">${titluParti(d)}</p><p>${clientiiD(d).length ? h`Client: ${clientiiD(d).map(function (c, i) { return h`${i ? ', ' : ''}<button class="leg" data-a="client" data-id="${c.id}">${c.nume}</button>`; })}` : h`<button class="b g s" data-a="dosarClient" data-id="${d.id}">Alege clientul</button>`} ${etichete(d)}</p>
+    ${d.etape.length ? h`<ol class="drum">${d.etape.map(function (x) { var n = x.sedinte.filter(function (s) { return !s.disparut; }).length; return h`<li class="${x === e ? 'acum' : ''}"><b>${x.stadiu || 'Etapă'}</b><br>${instN(x.inst)}<br><span class="sec mic">din ${x.data ? dataScurta(x.data) : 'dată necunoscută'}, ${plural(n, 'termen', 'termene')}</span></li>`; })}</ol>` : ''}</div>
+  ${nevD(d) && activ(d) ? h`<div class="avert"><div><b>Neverificat automat.</b> ${instN(instD(d))} ${instD(d) === 'ICCJ' ? 'nu apare pe portalul instanțelor.' : 'a trecut la portalul nou, iar cel vechi nu mai primește datele ei.'} Trece tu termenele și soluțiile.</div><button class="b" data-a="termenNou" data-d="${d.id}">Adaugă termen</button></div>` : ''}
+  ${cit.eroare ? h`<div class="avert ros"><div>Ultima citire nu a reușit: ${cit.eroare} Se reia la următoarea verificare.</div></div>` : ''}
+  ${prop.map(function (t) { return h`<div class="avert"><div><b>${t.titlu}: ${t.data ? 'propus pentru ' + dataScurta(t.data) : 'când ți s-a comunicat hotărârea?'}</b><br>${plural(t.durata, t.regula === 'luni' ? 'lună' : 'zi', t.regula === 'luni' ? 'luni' : 'zile')} de la ${t.dela === 'pronuntare' ? 'pronunțare' : 'comunicare'}, după textul soluției.</div><button class="b g" data-a="limita" data-id="${t.id}">Completează</button></div>`; })}
+  <div class="file" role="tablist">${FILE.map(function (x) { return h`<button role="tab" aria-selected="${String(fila === x[0])}" data-a="fila" data-f="${x[0]}">${x[1]}${nr[x[0]] ? ' (' + nr[x[0]] + ')' : ''}</button>`; })}</div>
+  ${{ rezumat: filaRezumat, termene: filaTermene, limite: filaLimite, note: function () { return h`<p style="margin-bottom:14px"><button class="b" data-a="notaNoua" data-d="${d.id}">Notă nouă</button></p>${listaNote(S.note.filter(function (n) { return n.dosarId === d.id; }))}`; }, sarcini: filaSarcini, istoric: filaIstoric, onorariu: filaOnorariu }[fila](d, e, mele, cit)}</div>`;
+}
+function filaRezumat(d, e, mele, cit) {
+  var p = partiD(d), g = {}, ord = [];
+  p.forEach(function (x) { var c = x.calitate || 'Parte'; if (!g[c]) { g[c] = []; ord.push(c); } g[c].push(x.nume); });
+  var leg = d.legate.map(dosarul).filter(Boolean);
+  return h`<div class="doi" style="padding-top:0"><div class="foaie"><dl class="date">${[['Instanța', instN(instD(d))], ['Secția', e && e.sectie], ['Obiect', mare(obiectD(d))], ['Materie', e && e.categorie], ['Stadiu', stadiuD(d)], ['Număr vechi', e && e.numarVechi], ['Dosare legate', leg.length ? leg.map(function (x, i) { return h`${i ? ', ' : ''}<button class="leg" data-a="dosar" data-id="${x.id}">${x.numar}</button>`; }) : ''],
+    ['Căi de atac', d.etape.some(function (x) { return x.cai.length; }) ? d.etape.map(function (x) { return x.cai.map(function (c) { return h`<div>${c.tip}, ${c.parte}${c.data ? ', ' + dataScurta(c.data) : ''}</div>`; }); }) : '']].filter(function (x) { return x[1]; }).map(function (x) { return h`<dt>${x[0]}</dt><dd>${x[1]}</dd>`; })}</dl>
+    <p class="sec mic" style="margin-top:18px;border-top:1px solid var(--linie);padding-top:12px">${d.datePortalSterse ? 'Datele de pe portal au fost șterse la ' + dataScurta(d.datePortalSterse) + ', la termenul de păstrare.' : cit.la ? h`Sursa: portal.just.ro, citit ${laMoment(cit.la)}. Modificat pe portal: ${e && e.modificat ? dataScurta(e.modificat) : 'necunoscut'}.` : 'Date introduse de tine. Nu s-au citit încă de pe portal.'} Neconcordanțele se semnalează instanței.</p></div>
+  <div class="foaie" style="margin-top:0"><h2 style="margin-bottom:10px">Părți (${p.length})</h2>${ord.length ? ord.map(function (c) { return h`<div style="margin-bottom:12px"><div class="sec mic">${c}</div>${g[c].slice(0, 30).map(function (n) { return h`<div>${n}</div>`; })}${g[c].length > 30 ? h`<div class="sec">și încă ${g[c].length - 30}</div>` : ''}</div>`; }) : h`<p class="sec">Necunoscute încă.</p>`}</div></div>`;
+}
+function filaTermene(d, e, mele) {
+  var l = [];
+  d.etape.forEach(function (x) { x.sedinte.forEach(function (s) { l.push({ id: s.id, data: s.data, ora: s.ora, complet: s.complet, inst: x.inst, sol: solutia(s), doc: s.document ? numeDoc(s.document) + (s.nrDocument ? ' nr. ' + s.nrDocument : '') : '', disparut: s.disparut }); }); });
+  mele.forEach(function (t) { if (t.tip === 'manual' && t.stare === 'activ') l.push({ id: t.id, data: t.data, ora: t.ora, complet: t.complet, inst: t.inst || t.loc, sol: '', titlu: t.titlu, manual: t }); });
+  l.sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+  var multe = d.etape.length > 1;
+  return h`<p style="margin-bottom:14px"><button class="b" data-a="termenNou" data-d="${d.id}">Adaugă un termen</button></p><div class="foaie">${l.length ? l.map(function (s) {
+    var note = S.note.filter(function (n) { return n.sedintaId === s.id; });
+    return h`<div class="ter ${s.data >= S.azi && !s.sol ? 'viitor' : ''}"><time datetime="${s.data}"><b>${dinISO(s.data).getUTCDate()} ${LUNI[dinISO(s.data).getUTCMonth()].slice(0, 3)}</b>${s.data.slice(0, 4)}${s.ora ? ', ' + s.ora : ''}${s.data >= S.azi ? h`<br><span class="sec mic">${candva(s.data)}</span>` : ''}</time>
+      <div><span class="sec">${[s.titlu, multe || s.manual ? instN(s.inst) : '', s.complet && 'completul ' + s.complet].filter(Boolean).join(', ')}</span> ${s.disparut && s.data >= S.azi ? h`<span class="et ros">Nu mai apare pe portal, de verificat</span>` : ''}
+      ${s.sol ? h`<p class="sol">${s.sol}</p>` : ''}${s.doc ? h`<p class="mic sec">${s.doc}</p>` : ''}${note.map(function (n) { return nota(n, 'termen'); })}
+      <div class="sir" style="margin-top:6px;margin-left:-10px"><button class="b l s" data-a="notaNoua" data-d="${d.id}" data-s="${s.id}">Scrie ce s-a discutat</button>${s.manual ? h`<button class="b l s" data-a="termen" data-id="${s.id}">Modifică</button>` : ''}</div></div></div>`; })
+  : h`<div class="gol"><b>Niciun termen</b><span>${d.citit ? 'Portalul nu arată termene la acest dosar.' : 'Dosarul nu a fost citit încă de pe portal.'}</span></div>`}</div>`;
+}
+var STARI = { propus: 'de completat', activ: 'activ', depus: 'depus', renuntat: 'nu declar' };
+function filaLimite(d, e, mele) {
+  var l = mele.filter(function (t) { return t.tip === 'limita'; }).sort(function (a, b) { return (a.data || '0') < (b.data || '0') ? 1 : -1; });
+  return h`<p style="margin-bottom:14px"><button class="b" data-a="limitaNoua" data-d="${d.id}">Termen limită nou</button></p><div class="foaie">${l.length ? l.map(function (t) {
+    return h`<div class="rind"><div><b>${t.titlu}</b> <span class="et ${t.stare === 'activ' ? 'ros' : t.stare === 'propus' ? 'gal' : ''}">${STARI[t.stare]}</span><div>${t.data ? dataLunga(t.data) : 'Lipsește data comunicării'}</div>${t.comunicat ? h`<div class="sec mic">Comunicat la ${dataScurta(t.comunicat)}</div>` : ''}</div><button class="b s" data-a="limita" data-id="${t.id}">Deschide</button></div>`; })
+  : h`<div class="gol"><b>Niciun termen limită</b><span>Când apare o soluție cu apel sau recurs, aplicația îți propune termenul aici.</span></div>`}</div>`;
+}
+function filaSarcini(d) {
+  var l = S.sarcini.filter(function (s) { return s.dosarId === d.id; }).sort(function (a, b) { return (a.gata - b.gata) || ((a.limita || '9') < (b.limita || '9') ? -1 : 1); });
+  return h`<p class="sir" style="margin-bottom:14px"><button class="b" data-a="sarcinaNoua" data-d="${d.id}">Sarcină nouă</button><button class="b" data-a="pasi" data-d="${d.id}">Adaugă o listă de pași</button></p><div class="foaie">${l.length ? l.map(randSarcina) : h`<p class="sec">Nicio sarcină.</p>`}</div>`;
+}
+function filaIstoric(d) {
+  var l = S.modificari.filter(function (m) { return m.dosarId === d.id; }).sort(function (a, b) { return a.la < b.la ? 1 : -1; });
+  return h`<div class="foaie">${l.length ? l.map(function (m) { return randNoutate(m); }) : h`<div class="gol"><b>Nicio schimbare de când este urmărit</b><span>Adăugat ${laMoment(d.creat)}.</span></div>`}</div>`;
+}
+function filaOnorariu(d) {
+  var o = d.onorariu || { suma: 0, moneda: 'RON', plati: [] }, pl = o.plati.reduce(function (a, x) { return a + x.suma; }, 0);
+  return h`<div class="foaie" style="max-width:620px">${o.suma || pl ? h`<p class="suma">${bani(o.suma - pl, o.moneda)}</p><p class="sec" style="margin-bottom:12px">de încasat, din ${bani(o.suma, o.moneda)}</p><div class="bara"><i style="width:${o.suma ? Math.min(100, pl / o.suma * 100) : 100}%"></i></div>
+    <div style="margin-top:14px">${o.plati.map(function (p) { return h`<div class="rind"><span>${dataScurta(p.data)}</span><b>${bani(p.suma, o.moneda)}</b></div>`; })}</div>` : h`<p class="sec">Niciun onorariu trecut.</p>`}
+    <p class="sir" style="margin-top:16px"><button class="b" data-a="onorariu" data-id="${d.id}">${o.suma ? 'Modifică' : 'Trece onorariul'}</button>${o.suma ? h`<button class="b" data-a="plata" data-id="${d.id}">Adaugă o plată</button>` : ''}</p></div>`;
+}
+
+/* ---------- Termene ---------- */
+function pagTermene() {
+  var f = filtre.te || (filtre.te = { v: tinut('vedere', window.innerWidth > 860 ? 'luna' : 'lista'), l: S.azi.slice(0, 7), t: '', c: '', i: '' });
+  function trece(t) { return (!f.t || t.fel === f.t) && (!f.i || t.inst === f.i) && (!f.c || (t.d ? t.d.clienti.indexOf(f.c) >= 0 : t.c && t.c.id === f.c)); }
+  var inst = {}, cl = {}; termene(plusZile(S.azi, -60)).forEach(function (t) { if (t.inst) inst[t.inst] = 1; if (t.d) t.d.clienti.forEach(function (c) { cl[c] = 1; }); });
+  return h`<div class="pag"><div class="cap"><h1>Termene</h1><div class="sir"><div class="seg">${[['luna', 'Lună'], ['lista', 'Listă']].map(function (x) { return h`<button data-a="vedere" data-v="${x[0]}" aria-pressed="${String(f.v === x[0])}">${x[1]}</button>`; })}</div><button class="b" data-a="termenNou">${ic('plus')}Termen</button></div></div>
+  <div class="filtre"><select id="tt" data-f="te.t" aria-label="Tip">${[['', 'Toate felurile'], ['sedinta', 'Ședințe'], ['limita', 'Termene limită'], ['manual', 'Adăugate de tine']].map(function (x) { return h`<option value="${x[0]}" ${brut(f.t === x[0] ? 'selected' : '')}>${x[1]}</option>`; })}</select>
+    <select id="tc" data-f="te.c" aria-label="Client"><option value="">Orice client</option>${Object.keys(cl).map(clientul).filter(Boolean).sort(function (a, b) { return a.nume.localeCompare(b.nume, 'ro'); }).map(function (c) { return h`<option value="${c.id}" ${brut(f.c === c.id ? 'selected' : '')}>${c.nume}</option>`; })}</select>
+    <select id="ti" data-f="te.i" aria-label="Instanță"><option value="">Orice instanță</option>${Object.keys(inst).sort().map(function (k) { return h`<option value="${k}" ${brut(f.i === k ? 'selected' : '')}>${instN(k)}</option>`; })}</select></div>
+  ${f.v === 'luna' ? luna(f, trece) : listaTermene(termene(S.azi, null, trece))}</div>`;
+}
+function luna(f, trece) {
+  var p = f.l.split('-').map(Number), prima = f.l + '-01', dela = plusZile(prima, -((ziuaSapt(prima) + 6) % 7)), z = peZile(termene(dela, plusZile(dela, 41), trece)), zile = [];
+  for (var i = 0; i < 42; i++) zile.push(plusZile(dela, i));
+  if (zile[35].slice(0, 7) !== f.l) zile = zile.slice(0, 35);
+  return h`<div class="titlu"><h2>${mare(LUNI[p[1] - 1])} ${p[0]}</h2><div class="sir"><button class="b s" data-a="luna" data-n="-1" aria-label="Luna trecută">Înapoi</button><button class="b s" data-a="luna" data-n="0">Azi</button><button class="b s" data-a="luna" data-n="1" aria-label="Luna viitoare">Înainte</button></div></div>
+  <div class="luna">${['lun', 'mar', 'mie', 'joi', 'vin', 'sâm', 'dum'].map(function (x) { return h`<div class="h">${x}</div>`; })}${zile.map(function (d) {
+    var l = z[d] || [], n = motivNelucrator(d);
+    return h`<div class="d ${d.slice(0, 7) !== f.l ? 'alta' : ''} ${d === S.azi ? 'azi' : ''} ${n ? 'nel' : ''} ${eSuprapus(l) ? 'supra' : ''}" data-a="ziua" data-d="${d}" title="${n && ZILE.indexOf(n) < 0 ? n : ''}"><b>${+d.slice(8)}</b>${l.slice(0, 4).map(function (t) { return h`<button class="ev ${t.fel}" data-a="ziua" data-d="${d}">${t.fel === 'limita' ? 'Limită' : t.ora} ${t.d ? clientScurt(t.d) : t.titlu}</button>`; })}${l.length > 4 ? h`<span class="mic sec">și încă ${l.length - 4}</span>` : ''}</div>`; })}</div>`;
+}
+function randTermen(t) {
+  var fara = t.d && !t.d.clienti.length;
+  return h`<button class="rind" data-a="${t.d ? 'dosar' : 'termen'}" data-id="${t.d ? t.d.id : t.t.id}" data-f="${t.fel === 'limita' ? 'limite' : 'termene'}"><span><span class="tare">${t.fel === 'limita' ? t.titlu : t.ora || 'Fără oră'}</span>  ${t.d ? h`<span class="tare">${clientScurt(t.d)}</span>${fara ? h` <span class="sec mic">(fără client ales)</span>` : ''}` : t.fel !== 'limita' ? t.titlu : ''}<br><span class="sec">${[t.d && t.fel === 'manual' && t.titlu, t.d && t.d.numar, instN(t.inst) || (t.t && t.t.loc), t.complet && 'completul ' + t.complet, t.c && t.c.nume].filter(Boolean).join(', ')}</span></span>
+    <span>${t.fel === 'limita' ? h`<span class="et ros">Limită</span>` : t.disparut ? h`<span class="et ros">De verificat</span>` : t.gata ? h`<span class="et">Soluționat</span>` : ''}</span></button>`;
+}
+function listaTermene(l) {
+  if (!l.length) return h`<div class="foaie"><div class="gol"><b>Niciun termen</b></div></div>`;
+  var z = peZile(l);
+  return h`<div class="foaie">${Object.keys(z).sort().map(function (d) { var s = eSuprapus(z[d]); return h`<div class="ziL ${s ? 'supra' : ''}"><div><b>${mare(ziScurt(d))}</b><br><span class="sec mic">${d.slice(0, 4) !== S.azi.slice(0, 4) ? d.slice(0, 4) + ', ' : ''}${candva(d)}</span>${s ? h`<br><span class="et gal">Suprapunere</span>` : ''}</div><div>${z[d].map(randTermen)}</div></div>`; })}</div>`;
+}
+
+/* ---------- Sarcini ---------- */
+function pagSarcini() {
+  var l = sarciniD(), sf = plusZile(S.azi, 7 - (ziuaSapt(S.azi) || 7)), g = S.sarcini.filter(function (s) { return s.gata; }).sort(function (a, b) { return a.gataLa < b.gataLa ? 1 : -1; });
+  var gr = [['Depășite', l.filter(function (s) { return s.limita && s.limita < S.azi; })], ['Săptămâna aceasta', l.filter(function (s) { return s.limita >= S.azi && s.limita <= sf; })], ['Mai târziu', l.filter(function (s) { return s.limita > sf; })], ['Fără dată', l.filter(function (s) { return !s.limita; })]];
+  return h`<div class="pag"><div class="cap"><h1>Sarcini</h1><button class="b" data-a="sarcinaNoua">${ic('plus')}Sarcină nouă</button></div>${l.length ? gr.filter(function (x) { return x[1].length; }).map(function (x) { return h`<section class="sectiune"><div class="titlu"><h2 class="${x[0] === 'Depășite' ? 'rosu' : ''}">${x[0]} (${x[1].length})</h2></div><div class="foaie">${x[1].map(randSarcina)}</div></section>`; }) : h`<div class="foaie"><div class="gol"><b>Nicio sarcină deschisă</b><span>Poți face una și din nota scrisă la un termen.</span></div></div>`}
+  ${g.length ? h`<details style="margin-top:22px"><summary class="tare" style="cursor:pointer;min-height:44px">Terminate (${g.length})</summary><div class="foaie">${g.slice(0, 100).map(randSarcina)}</div></details>` : ''}</div>`;
+}
+
+/* ---------- Import ---------- */
+var importul = null;
+function pagImport() {
+  var p = importul, hist = S.importuri.slice().reverse();
+  if (p && p.plan) return previzualizare(p);
+  return h`<div class="pag"><div class="cap"><h1>Import</h1></div><div class="doi" style="padding-top:0"><div class="foaie"><div class="f" id="fimp"><label class="c">Linkuri Google Sheets<textarea id="ilink" data-tine="ilink" placeholder="https://docs.google.com/spreadsheets/d/…">${tinut('ilink', (DEMO && DEMO.linkuri) || '')}</textarea><small>Câte unul pe rând. Pune-le pe toate odată, ca aplicația să potrivească clienții între liste.</small></label>
+    <label class="c">Sau lipește un tabel din Excel<textarea id="itext" placeholder="Număr dosar, Instanța, Client, Obiect, Termen, Ora"></textarea><small>Copiază tabelul cu tot cu capul lui. Merge și o simplă listă de numere.</small></label>
+    <p><button class="b p" data-a="analizeaza">Arată ce ar intra</button></p><p class="sec mic">Acum nu se salvează nimic.</p></div></div>
+  <div><h2 style="margin-bottom:10px">Cum lucrează</h2><ul class="foaie" style="display:grid;gap:12px"><li>Același număr complet devine un singur dosar. „/a1” sau asteriscul arată alt dosar și rămân.</li><li>Dosarele care există deja se completează, nu se dublează.</li><li>Clientul este ales doar unde ai scris „DA”. În rest îl propun, iar tu confirmi.</li><li>După import, aplicația citește dosarele de pe portal și îți trimite un singur rezumat.</li></ul>
+    ${hist.length ? h`<h2 style="margin:24px 0 10px">Importuri făcute</h2><div class="foaie">${hist.map(function (i) { return h`<div class="rind"><span>${laMoment(i.la)}<br><span class="sec mic">${plural(i.dosare.length, 'dosar', 'dosare')}, ${plural(i.clienti.length, 'client', 'clienți')}</span></span>${i.anulat ? h`<span class="sec">anulat</span>` : h`<button class="b s" data-a="anuleazaImport" data-id="${i.id}">Anulează importul</button>`}</div>`; })}</div>` : ''}</div></div></div>`;
+}
+function previzualizare(p) {
+  var a = p.plan, v = p.v || 'toate', l = a.dosare.filter(function (o) { return v === 'toate' || (v === 'propus' && o.propus) || (v === 'fara' && !o.clienti.length && !o.propus) || (v === 'exista' && o.exista); });
+  var n = a.dosare.filter(function (o) { return !p.scoase[o.numar]; }).length;
+  return h`<div class="pag"><button class="b l" style="margin-left:-10px" data-a="importInapoi">${ic('inapoi')}Alte liste</button><div class="cap"><div><h1>${plural(a.total, 'dosar distinct', 'dosare distincte')}</h1><p class="sec" style="margin-top:8px">${a.cuClient} cu client ales, ${a.propuse} cu client propus, ${a.faraClient} fără client${a.total - a.noi ? ', ' + (a.total - a.noi) + ' există deja' : ''}.</p></div><button class="b p" data-a="aplicaImport">Importă ${plural(n, 'dosar', 'dosare')}</button></div>
+  ${a.probleme.length ? h`<div class="avert"><div><b>De știut</b>${a.probleme.slice(0, 12).map(function (x) { return h`<br>${x}`; })}</div></div>` : ''}${a.asemanatoare.length ? h`<div class="avert"><div><b>Nume foarte apropiate, poate același client</b>${a.asemanatoare.map(function (x) { return h`<br>${x[0]} și ${x[1]}`; })}</div></div>` : ''}
+  <p class="sec" style="margin-bottom:12px">${a.surse.map(function (s) { return s.nume + ': ' + plural(s.randuri, 'rând', 'rânduri'); }).join(' · ')}</p>
+  <div class="seg" style="margin-bottom:14px;flex-wrap:wrap">${[['toate', 'Toate'], ['propus', 'Client propus'], ['fara', 'Fără client'], ['exista', 'Există deja']].map(function (x) { return h`<button data-a="impV" data-v="${x[0]}" aria-pressed="${String(v === x[0])}">${x[1]}</button>`; })}</div>
+  <div class="tabel"><table><thead><tr><th class="ing"></th><th style="width:32%">Dosar</th><th>Client</th><th style="width:34%">Părți</th></tr></thead><tbody>${l.slice(0, 400).map(function (o) {
+    return h`<tr data-a="impScoate" data-n="${o.numar}"><td class="ing"><input class="bx" type="checkbox" aria-label="Importă ${o.numar}" ${brut(p.scoase[o.numar] ? '' : 'checked')}></td><td><span class="nr">${o.numar}</span><br><span class="sec mic">${o.instante.map(instN).join(', ')}</span>${o.exista ? h` <span class="et">există</span>` : ''}</td><td>${o.clienti.length ? h`<b>${o.clienti.join(', ')}</b>` : o.propus ? h`${o.propus} <span class="et gal">propus</span>` : h`<span class="sec">fără client</span>`}</td><td class="sec mic">${o.parti.slice(0, 3).map(function (x) { return x.nume; }).join('; ')}${o.parti.length > 3 ? ' și încă ' + (o.parti.length - 3) : ''}</td></tr>`; })}</tbody></table></div></div>`;
+}
+
+/* ---------- Setări ---------- */
+function pagSetari() {
+  var s = S.setari, j = S.jurnal, v = S.rulare && !S.rulare.gata, az = j.filter(function (x) { return x.la.slice(0, 10) === S.azi; }).reduce(function (a, x) { return a + x.cereri; }, 0);
+  return h`<div class="pag"><div class="cap"><h1>Setări</h1></div><div class="doi" style="padding-top:0"><div>
+  <div class="foaie"><h2 style="margin-bottom:14px">Verificare și anunțuri</h2><div class="f" id="fset">
+    <label class="c">Orele verificărilor<input name="ore" value="${s.ore.join(', ')}" inputmode="numeric"><small>Între una și patru ore, de la 6 la 21. Google pornește în jurul orei, nu la minut.</small></label>
+    <label class="c">Adresa pentru e-mailuri<input name="email" type="email" value="${s.email}"></label>
+    <div class="doua"><label class="c">Mementouri în calendar<input name="mementouri" value="${s.mementouri.join(', ')}"><small>Cu câte zile înainte</small></label><label class="c">Suprapuneri<input name="suprapunereZile" type="number" min="1" max="30" value="${s.suprapunereZile}"><small>Anunț cu atâtea zile înainte</small></label></div>
+    <div class="doua"><label class="c">Fără mișcare după<input name="luniFaraMiscare" type="number" min="1" max="60" value="${s.luniFaraMiscare}"><small>luni fără termen și fără schimbări</small></label><label class="c">Numele tău<input name="numeAvocat" value="${s.numeAvocat}"><small>Pentru semnătura mesajelor către clienți</small></label></div>
+    <label class="bif"><input type="checkbox" name="calendar" ${brut(s.calendar ? 'checked' : '')}>Scrie termenele în Google Calendar, în „Termene dosare”</label>
+    <p><button class="b p" data-a="salveazaSetari">Salvează</button></p></div></div>
+  <div class="foaie"><h2 style="margin-bottom:8px">Instanțe verificate automat</h2><p class="sec" style="margin-bottom:12px">Portalul vechi mai primește date doar de la aceste ${S.netrecute.length} instanțe. Când una trece la portalul nou, scoate-o din listă, iar dosarele ei apar „neverificat automat”.</p><button class="b" data-a="instante">Vezi lista</button></div>
+  <div class="foaie"><h2 style="margin-bottom:8px">Cât se păstrează datele</h2><dl class="date"><dt>Date de pe portal</dt><dd>cel mult 1095 de zile de la ultima citire</dd><dt>Dosarele altora</dt><dd>30 de zile, apoi rămâne doar numărul</dd><dt>Jurnalul</dt><dd>90 de zile</dd><dt>Copii de siguranță</dt><dd>${s.zileCopii} de zile</dd><dt>Notele tale</dt><dd>până le ștergi tu</dd></dl></div></div>
+  <div><div class="foaie"><h2 style="margin-bottom:12px">Acțiuni</h2><div class="sir"><button class="b p" data-a="verificaAcum" ${brut(v ? 'disabled' : '')}>${v ? 'Se verifică acum' : 'Verifică acum'}</button><button class="b" data-a="raport">Vezi raportul de luni</button><button class="b" data-a="calendarAcum">Actualizează calendarul</button><button class="b" data-a="exporta">Export pentru Excel</button><button class="b" data-a="copii">Copii de siguranță</button></div></div>
+  <div class="foaie"><div class="titlu"><h2>Jurnalul verificărilor</h2><span class="sec mic">${plural(az, 'cerere', 'cereri')} azi</span></div>${j.length ? j.slice(0, 20).map(function (x) { return h`<div class="rind"><span><b>${mare(laMoment(x.la))}</b><br><span class="sec mic">${plural(x.dosare, 'dosar citit', 'dosare citite')}, ${plural(x.nume, 'nume căutat', 'nume căutate')}, ${plural(x.modificari, 'schimbare', 'schimbări')}${x.noi ? ', ' + plural(x.noi, 'dosar nou', 'dosare noi') : ''}${x.negasite ? ', ' + plural(x.negasite, 'negăsit', 'negăsite') : ''}</span>${x.mesaj ? h`<br><span class="mic rosu">${x.mesaj}</span>` : ''}</span><span class="${x.ok ? 'verde' : 'rosu'} tare">${x.ok ? (x.erori ? plural(x.erori, 'eroare', 'erori') : 'reușită') : 'nereușită'}</span></div>`; }) : h`<p class="sec">Nicio verificare încă.</p>`}</div>
+  ${S.mailuri.length ? h`<div class="foaie"><h2 style="margin-bottom:6px">E-mailuri trimise</h2>${S.mailuri.slice(0, 10).map(function (m, i) { return h`<${brut(DEMO ? 'button' : 'div')} class="rind" ${brut(DEMO ? 'data-a="vezMail" data-i="' + i + '"' : '')}><span><span class="tare">${m.subiect}</span><br><span class="sec mic">${laMoment(m.la)}</span></span></${brut(DEMO ? 'button' : 'div')}>`; })}</div>` : ''}</div></div></div>`;
+}
+
+/* Ce se întâmplă la apăsare. Un singur ascultător pe pagină; numele acțiunii este în data-a. */
+
+var PAGINI = { azi: pagAzi, confirmat: pagConfirmat, clienti: pagClienti, client: pagClient, dosare: pagDosare, dosar: pagDosar, termene: pagTermene, sarcini: pagSarcini, import: pagImport, setari: pagSetari };
+
+function deseneaza() {
+  if (!S) return;
+  var act = document.activeElement, id = act && act.id, poz = null, y = window.scrollY, q = $('#cauta') && $('#cauta').value;
+  try { poz = act && act.selectionStart; } catch (e) { poz = null; }
+  $('#radacina').innerHTML = pune(cadru(PAGINI[ruta.p]()));
+  if (q) { $('#cauta').value = q; }
+  if (id && document.getElementById(id) && !$('dialog[open]')) {
+    var n = document.getElementById(id);
+    n.focus({ preventScroll: true });
+    try { if (poz !== null && poz !== undefined) n.setSelectionRange(poz, poz); } catch (e) { /* câmp fără cursor */ }
+  }
+  window.scrollTo(0, y);
+}
+function inHash(r) { return r.p + (r.id ? '-' + r.id : '') + (r.f ? '-' + r.f : ''); }
+function dinHash() {
+  var x = location.hash.slice(1).split('-');
+  if (!PAGINI[x[0]]) return { p: 'azi' };
+  return x[0] === 'client' || x[0] === 'dosar' ? { p: x[0], id: x[1], f: x[2] } : { p: x[0] };
+}
+function mergi(p, id, f) {
+  ruta = { p: p, id: id, f: f };
+  alese = {};
+  if (p !== 'import') importul = null;
+  try { history.pushState(null, '', '#' + inHash(ruta)); } catch (e) { /* cadrul nu permite istoricul */ }
+  deseneaza();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', function () { ruta = dinHash(); alese = {}; $$('dialog[open]').forEach(function (d) { d.close(); }); deseneaza(); });
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-a]');
+  if (!e.target.closest('.cauta')) $('#gasite') && ($('#gasite').innerHTML = '');
+  if (!t || t.disabled) return;
+  if (t.tagName === 'INPUT' && t.type !== 'checkbox') return;
+  var f = ACT[t.dataset.a];
+  if (f) f(t.dataset, t, e);
+});
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#cauta').focus(); }
+  if (e.key === 'Enter' && e.target.matches('tr[data-a]')) e.target.click();
+  if (e.target.id === 'cauta') {
+    var l = $$('#gasite button'), i = l.findIndex(function (b) { return b.classList.contains('ales'); });
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!l.length) return;
+      if (i >= 0) l[i].classList.remove('ales');
+      i = (i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1) + l.length) % l.length;
+      l[i].classList.add('ales'); l[i].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && l.length) l[Math.max(0, i)].click();
+    else if (e.key === 'Escape') { e.target.value = ''; $('#gasite').innerHTML = ''; }
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'cauta') return cauta(e.target.value);
+  if (e.target.dataset.tine) tine(e.target.dataset.tine, e.target.value);
+  if (e.target.dataset.f) { puneFiltru(e.target.dataset.f, e.target.value); deseneaza(); }
+});
+function puneFiltru(c, v) { var p = c.split('.'); filtre[p[0]][p[1]] = v; alese = {}; filtre.dsLim = 100; }
+
+function cauta(t) {
+  var q = normText(t), r = [], nr = normNumar(t).toLowerCase();
+  if (q.length < 2) { $('#gasite').innerHTML = ''; return; }
+  S.clienti.forEach(function (c) { if (normText([c.nume].concat(c.variante || []).join(' ')).indexOf(q) >= 0) r.push([0, h`<button data-a="client" data-id="${c.id}"><b>${c.nume}</b><br><span class="sec mic">client</span></button>`]); });
+  S.dosare.forEach(function (d) {
+    if (d.numar.toLowerCase().indexOf(nr) === 0 || normText([d.numar, obiectD(d)].concat(partiD(d).map(function (p) { return p.nume; })).join(' ')).indexOf(q) >= 0) r.push([1, h`<button data-a="dosar" data-id="${d.id}"><b>${d.numar}</b> ${clientScurt(d)}<br><span class="sec mic">${[instN(instD(d)), obiectD(d)].filter(Boolean).join(', ')}</span></button>`]);
+  });
+  S.note.forEach(function (n) {
+    if (normText(n.text).indexOf(q) < 0) return;
+    r.push([2, h`<button data-a="${n.dosarId ? 'dosar' : 'client'}" data-id="${n.dosarId || n.clientId}" data-f="${n.dosarId ? 'note' : ''}">${n.text.slice(0, 110)}<br><span class="sec mic">notă, ${laMoment(n.creat)}</span></button>`]);
+  });
+  r.sort(function (a, b) { return a[0] - b[0]; });
+  $('#gasite').innerHTML = pune(h`<div class="gasite">${r.length ? r.slice(0, 12).map(function (x) { return x[1]; }) : h`<p class="sec" style="padding:12px">Nimic găsit pentru „${t}”.</p>`}</div>`);
+}
+
+function optClienti(gol) { return [['', gol]].concat(S.clienti.filter(function (c) { return c.activ; }).sort(function (a, b) { return a.nume.localeCompare(b.nume, 'ro'); }).map(function (c) { return [c.id, c.nume]; })); }
+function optDosare(gol) { return [['', gol]].concat(S.dosare.filter(activ).map(function (d) { return [d.id, d.numar + ' · ' + clientScurt(d)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'ro', { numeric: true }); })); }
+function optInst(gol) { return [['', gol]].concat(Object.keys(S.instante).map(function (k) { return [k, S.instante[k]]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'ro', { numeric: true }); })); }
+function ids(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
+function anteta(d) { return d ? h`<p class="sec">${d.numar}, ${clientScurt(d)}</p>` : ''; }
+
+/* Notele au ciornă: dacă pică semnalul în sală, textul rămâne în telefon. */
+function scrieNota(o) {
+  var n = o.id ? gaseste('note', o.id) : null, d = dosarul(n ? n.dosarId : o.d), c = clientul(n ? n.clientId : o.c), k = 'ciorna:' + (n ? n.id : (o.d || o.c) + (o.s || '')), ci = tinut(k, '');
+  var s = o.s && (sedintaDin(o.s) || gaseste('termene', o.s));
+  var f = fereastra(n ? 'Modifică nota' : s ? 'Nota de la termenul din ' + dataScurta(s.data) : 'Notă nouă', h`${anteta(d) || h`<p class="sec">${c && c.nume}</p>`}
+    <label class="c">${s ? 'Ce s-a discutat, ce a dispus instanța, ce ai de pregătit' : 'Textul notei'}<textarea name="text" autofocus style="min-height:170px">${ci || (n ? n.text : '')}</textarea>${ci ? h`<small>Ciornă păstrată de data trecută.</small>` : ''}</label>
+    ${n ? '' : h`<div class="doua">${camp('sText', 'Fă și o sarcină din ea', '', { ajutor: 'Opțional: ce ai de făcut' })}${camp('sData', 'Până la', '', { tip: 'date' })}</div>`}`,
+  [].concat(n ? [['Șterge', 'r', function (v, b, w) { intreaba('Ștergi nota?', 'Textul nu se mai poate recupera decât din copia de siguranță.', 'Șterge', function () { return server('notaSterge', { id: n.id }).then(function () { tine(k, null); w.close(); spune('Nota a fost ștearsă.'); }); }, true); return false; }]] : [], [['Salvează', 'p', function (v) {
+    if (!v.text.trim()) throw new Error('Nota este goală.');
+    return server('notaSalveaza', { id: n && n.id, text: v.text, dosarId: o.d, clientId: o.c, sedintaId: o.s, sarcina: v.sText ? { text: v.sText, limita: v.sData } : null }).then(function () { tine(k, null); spune('Nota a fost salvată.'); }, function (e) { throw new Error(e.message + ' Textul a rămas păstrat aici.'); });
+  }]]));
+  $('textarea', f).addEventListener('input', function () { tine(k, this.value || null); });
+}
+function formaClient(c, dupa) {
+  c = c || {};
+  fereastra(c.id ? 'Modifică clientul' : 'Client nou', h`${camp('nume', 'Nume', c.nume, { ajutor: 'Exact cum apare în acte; după el se caută pe portal.', extra: 'autofocus' })}
+    ${alegere('tip', 'Fel', [['', 'Stabilește aplicația'], ['pf', 'Persoană fizică'], ['pj', 'Persoană juridică']], c.tip)}
+    <label class="c">Alte nume de căutat<textarea name="variante" style="min-height:70px" placeholder="Câte unul pe rând">${(c.variante || []).join('\n')}</textarea><small>De exemplu numele dinainte de căsătorie sau prescurtarea firmei.</small></label>
+    <div class="doua">${camp('tel', 'Telefon', c.tel, { tip: 'tel' })}${camp('email', 'E-mail', c.email, { tip: 'email' })}</div>
+    <label class="c">Observații<textarea name="obs" style="min-height:70px">${c.obs || ''}</textarea></label>
+    <label class="bif"><input type="checkbox" name="cauta" ${brut(c.cauta === false ? '' : 'checked')}>Caută dosare noi după acest nume</label>${c.id ? h`<label class="bif"><input type="checkbox" name="activ" ${brut(c.activ ? 'checked' : '')}>Client activ</label>` : ''}`,
+  [].concat(c.id ? [['Șterge', 'r', function (v, b, w) { intreaba('Ștergi clientul?', 'Se șterg și notele și sarcinile legate direct de client.', 'Șterge', function () { return server('clientSterge', { id: c.id }).then(function () { w.close(); mergi('clienti'); }); }, true); return false; }]] : [], [['Salvează', 'p', function (v) {
+    return server('clientSalveaza', { id: c.id, nume: v.nume, tip: v.tip, tel: v.tel, email: v.email, obs: v.obs, variante: v.variante.split('\n'), cauta: v.cauta, activ: v.activ }).then(function (id) {
+      spune(c.id ? 'Clientul a fost salvat.' : 'Clientul a fost adăugat.');
+      if (dupa) dupa(id); else if (!c.id) { mergi('client', id); if (v.cauta) ACT.clientCauta({ id: id }); }
+    });
+  }]]));
+}
+function formaTermen(t, d) {
+  t = t || {};
+  fereastra(t.id ? 'Modifică termenul' : 'Termen nou', h`<p class="sec">Pentru ce nu este pe portal: expertiză, mediere, prescripție, întâlnire, Înalta Curte.</p>
+    <label class="c">Ce fel de termen<input name="titlu" list="feluri" value="${t.titlu || ''}" autofocus autocomplete="off"><datalist id="feluri">${['Ședință', 'Expertiză', 'Mediere', 'Întâlnire cu clientul', 'Prescripție', 'Depunere înscrisuri'].map(function (x) { return h`<option value="${x}">`; })}</datalist></label>
+    <div class="doua">${camp('data', 'Data', t.data, { tip: 'date' })}${camp('ora', 'Ora', t.ora, { tip: 'time' })}</div>
+    ${alegere('dosarId', 'Dosar', optDosare('Fără dosar'), t.dosarId || (d && d.id))}<div class="doua">${camp('complet', 'Completul', t.complet)}${camp('loc', 'Locul', t.loc, { ajutor: 'Dacă nu este la instanța dosarului' })}</div>
+    <label class="bif"><input type="checkbox" name="limita" ${brut(t.tip === 'limita' ? 'checked' : '')} ${brut(t.id ? 'disabled' : '')}>Este termen limită (nu trebuie să fii prezent undeva)</label>`,
+  [].concat(t.id ? [['Șterge', 'r', function () { return server('termenSterge', { id: t.id }).then(function () { spune('Termenul a fost șters.'); }); }]] : [], [['Salvează', 'p', function (v) {
+    if (!v.data) throw new Error('Alege data.');
+    return server('termenSalveaza', { id: t.id, tip: v.limita ? 'limita' : 'manual', titlu: v.titlu, data: v.data, ora: v.ora, dosarId: v.dosarId, complet: v.complet, loc: v.loc, stare: 'activ' }).then(function () { spune('Termenul a fost salvat.'); });
+  }]]));
+}
+
+/* Termen de apel, recurs etc.: data comunicării → data propusă → confirmare. */
+function formaLimita(t, d) {
+  t = t || { tip: 'limita', durata: 30, regula: 'zile', dela: 'comunicare', stare: 'propus' };
+  d = d || dosarul(t.dosarId);
+  if (t.id && !t.durata) return formaTermen(t);
+  var f = fereastra(t.titlu || 'Termen limită', h`${anteta(d)}${t.textSolutie ? h`<p class="nota" style="margin:0">${t.textSolutie}</p>` : ''}
+    ${t.id ? '' : alegere('fel', 'Fel', [['apel', 'Apel'], ['recurs', 'Recurs'], ['contestatie', 'Contestație'], ['alt', 'Alt termen']], 'apel')}
+    <label class="c">${t.dela === 'pronuntare' ? 'Data pronunțării' : 'Când ți s-a comunicat?'}<input type="date" name="comunicat" value="${t.comunicat || ''}" max="${S.azi}" autofocus></label>
+    <div class="doua">${camp('durata', 'Durata', t.durata, { tip: 'number', extra: 'min="1" max="3650"' })}${alegere('regula', 'Se socotește', [['zile', 'pe zile libere'], ['saptamani', 'pe săptămâni'], ['luni', 'pe luni'], ['ani', 'pe ani'], ['pline', 'pe zile pline, fără prelungire']], t.regula)}</div>
+    <div id="rezC"></div>
+    <label class="c">Ultima zi<input type="date" name="data" value="${t.data || ''}"><small>O poți corecta. Răspunderea pentru verificarea datei rămâne la tine.</small></label>`,
+  [].concat(t.id ? [['Nu declar', '', function () { return server('termenSalveaza', { id: t.id, stare: 'renuntat' }).then(function () { spune('Termenul a fost închis.'); }); }]] : [], t.stare === 'activ' ? [['Am depus', '', function () { return server('termenSalveaza', { id: t.id, stare: 'depus' }).then(function () { spune('Marcat ca depus.'); }); }]] : [], [[t.stare === 'activ' ? 'Salvează' : 'Confirm termenul', 'p', function (v) {
+    if (!v.data) throw new Error('Completează data comunicării sau ultima zi.');
+    var nume = { apel: 'Termen de apel', recurs: 'Termen de recurs', contestatie: 'Termen de contestație', alt: 'Termen limită' };
+    return server('termenSalveaza', { id: t.id, tip: 'limita', fel: t.fel || v.fel, titlu: t.titlu || nume[v.fel], dosarId: d ? d.id : '', comunicat: v.comunicat, durata: v.durata, regula: v.regula, data: v.data, stare: 'activ' }).then(function () { spune('Termenul este activ: ' + dataLunga(v.data) + '.'); });
+  }]]));
+  function calc(schimba) {
+    var v = citesteForma(f), z = $('#rezC', f), r;
+    if (!v.comunicat || !(+v.durata > 0)) { z.innerHTML = ''; return; }
+    try { r = calculTermen(v.comunicat, v.durata, v.regula); } catch (e) { z.innerHTML = ''; return; }
+    if (schimba) $('[name=data]', f).value = r.data;
+    z.innerHTML = pune(h`<div class="avert" style="margin:0"><div><span class="sec">Ultima zi propusă</span><p class="suma">${mare(dataLunga(r.data))}</p><p>${r.prelungit ? 'Se împlinea ' + dataLunga(r.brut) + (ZILE.indexOf(r.prelungit) < 0 ? ' (' + r.prelungit + ')' : '') + ', zi nelucrătoare, deci trece la prima zi lucrătoare. ' : ''}${v.regula === 'zile' ? 'Nu intră nici ziua de început, nici cea de sfârșit (art. 181 CPC).' : v.regula === 'pline' ? 'Zile calendaristice, fără prelungire.' : 'Se împlinește în ziua corespunzătoare (art. 181 CPC).'}</p></div></div>`);
+  }
+  ['comunicat', 'durata', 'regula'].forEach(function (n) { $('[name=' + n + ']', f).addEventListener('input', function () { calc(true); }); });
+  calc(t.stare !== 'activ' && !t.data);
+}
+
+var PASI = {
+  'Pregătirea unei ședințe': ['Recitește ultima încheiere', 'Verifică dovada citării', 'Pregătește înscrisurile și copiile', 'Scrie concluziile', 'Vorbește cu clientul înainte de termen'],
+  'Cerere de chemare în judecată': ['Strânge înscrisurile de la client', 'Calculează taxa de timbru', 'Redactează cererea', 'Plătește taxa de timbru', 'Depune cererea', 'Notează numărul dosarului'],
+  'Apel': ['Citește motivarea hotărârii', 'Redactează motivele de apel', 'Plătește taxa de timbru', 'Depune apelul la instanța care a dat hotărârea', 'Anunță clientul'],
+  'Închiderea dosarului': ['Obține hotărârea definitivă legalizată', 'Trimite hotărârea clientului', 'Încasează onorariul rămas', 'Restituie înscrisurile originale', 'Marchează mandatul încheiat']
+};
+function textMesaj(d) {
+  var u = urmatorul(d), l = [], c = clientiiD(d)[0];
+  d.etape.forEach(function (e) { e.sedinte.forEach(function (s) { if (s.data <= S.azi && solutia(s)) l.push({ s: s, e: e }); }); });
+  l.sort(function (a, b) { return a.s.data < b.s.data ? 1 : -1; });
+  var x = l[0];
+  return 'Bună ziua' + (c && c.tip === 'pf' ? ', ' + c.nume : '') + ',\n\nVă scriu despre dosarul ' + d.numar + (instD(d) ? ', aflat la ' + instN(instD(d)) : '') + '.\n\n' +
+    (x ? 'La termenul din ' + dataScurta(x.s.data) + ', instanța a dispus: ' + solutia(x.s).replace(/\n/g, '. ').replace(/\.\.+/g, '.') + '\n\n' : '') +
+    (u ? 'Următorul termen este ' + dataLunga(u.data) + (u.ora ? ', ora ' + u.ora : '') + (u.complet ? ', completul ' + u.complet : '') + '.' : 'Deocamdată nu este fixat un termen nou. Vă anunț când apare.') +
+    '\n\nCu stimă,\n' + (S.setari.numeAvocat || 'av. ');
+}
+function textFisa(d) {
+  var u = urmatorul(d), g = {}, ist = [], note = S.note.filter(function (n) { return n.dosarId === d.id; }).sort(function (a, b) { return a.creat < b.creat ? 1 : -1; }).slice(0, 6), sar = S.sarcini.filter(function (s) { return s.dosarId === d.id && !s.gata; });
+  partiD(d).forEach(function (p) { var c = p.calitate || 'Parte'; (g[c] = g[c] || []).push(p.nume); });
+  d.etape.forEach(function (e) { e.sedinte.forEach(function (s) { if (s.data <= S.azi && !s.disparut) ist.push([s, e]); }); });
+  ist.sort(function (a, b) { return a[0].data < b[0].data ? 1 : -1; });
+  return h`<p class="suma">${mare(dataLunga(u.data))}${u.ora ? ', ora ' + u.ora : ''}</p><p>${[instN(instD(d)), u.complet && 'completul ' + u.complet, etapaD(d) && etapaD(d).sectie].filter(Boolean).join(', ')}</p>
+    <h2>Dosar ${d.numar}</h2><p>${mare(obiectD(d))}${stadiuD(d) ? ', ' + stadiuD(d) : ''}. Client: ${numeC(d) || 'neales'}.</p>${Object.keys(g).map(function (c) { return h`<p><b>${c}:</b> ${g[c].slice(0, 12).join('; ')}${g[c].length > 12 ? ' și alții' : ''}</p>`; })}
+    ${sar.length ? h`<h2>De făcut</h2>${sar.map(function (s) { return h`<p>☐ ${s.text}${s.limita ? ', până la ' + dataScurta(s.limita) : ''}</p>`; })}` : ''}
+    ${note.length ? h`<h2>Ultimele note</h2>${note.map(function (n) { return h`<p style="white-space:pre-wrap;margin-bottom:6px"><b>${dataScurta(n.creat)}:</b> ${n.text}</p>`; })}` : ''}
+    <h2>Ce s-a întâmplat până acum</h2>${ist.length ? ist.slice(0, 12).map(function (x) { return h`<p style="margin-bottom:6px"><b>${dataScurta(x[0].data)}</b>${d.etape.length > 1 ? ' (' + scurteazaInst(x[1].inst) + ')' : ''}: ${solutieIntreaga(x[0], '. ') || 'fără soluție publicată'}</p>`; }) : h`<p>Niciun termen anterior.</p>`}`;
+}
+
+function vegheaza() {
+  clearTimeout(vegheaza.t);
+  vegheaza.t = setTimeout(function () {
+    server('mersVerificare').then(function (r) {
+      /* Google pornește verificarea cerută cu până la un minut întârziere; până atunci se vede tot rularea veche. */
+      if (vegheaza.vechea !== undefined && (r ? r.id : '') === vegheaza.vechea && Date.now() < vegheaza.panaLa) return vegheaza();
+      if (vegheaza.vechea !== undefined && (r ? r.id : '') === vegheaza.vechea) { vegheaza.vechea = undefined; vegheaza.cerut = false; spune('Verificarea nu a pornit. Încearcă din nou.', { eroare: true }); return reincarca(); }
+      vegheaza.vechea = undefined;
+      if (r && !r.gata) { if ($('#mers')) $('#mers').textContent = r.loc + ' din ' + r.total; return vegheaza(); }
+      return reincarca().then(function () { if (r && vegheaza.cerut) { vegheaza.cerut = false; spune(r.oprita ? 'Portalul nu a răspuns. Se reia la verificarea următoare.' : r.modificari + r.noi ? 'Verificare gata: ' + [r.modificari && plural(r.modificari, 'schimbare', 'schimbări'), r.noi && plural(r.noi, 'dosar nou', 'dosare noi')].filter(Boolean).join(', ') + '.' : 'Verificare gata. Nimic nou.', { eroare: r.oprita }); } });
+    }).catch(function () { vegheaza(); });
+  }, DEMO ? 500 : 5000);
+}
+function reincarca() { return server('stare').then(function (r) { S = r; deseneaza(); }); }
+
+var ACT = {
+  mergi: function (x) { $$('dialog[open]').forEach(function (d) { d.close(); }); mergi(x.p); },
+  client: function (x) { mergi('client', x.id); },
+  dosar: function (x) { $$('dialog[open]').forEach(function (d) { d.close(); }); mergi('dosar', x.id, x.f || undefined); },
+  fila: function (x) { ruta.f = x.f; try { history.replaceState(null, '', '#' + inHash(ruta)); } catch (e) { /* fără istoric */ } deseneaza(); },
+  filtru: function (x) { puneFiltru(x.f, x.v); deseneaza(); },
+  stergeFiltre: function () { filtre.ds = null; deseneaza(); },
+  maiMulte: function () { filtre.dsLim = (filtre.dsLim || 100) + 100; deseneaza(); },
+  alege: function (x, t, e) { e.stopPropagation(); alese[x.id] = t.checked; deseneaza(); },
+  alegeTot: function (x) { var l = x.ids.split(' ').filter(Boolean), toate = l.every(function (i) { return alese[i]; }); l.forEach(function (i) { alese[i] = !toate; }); deseneaza(); },
+  maiMult: function () { fereastra('Meniu', h`<div class="meniu">${MENIU.filter(function (m) { return ['confirmat', 'clienti', 'import', 'setari'].indexOf(m[0]) >= 0; }).map(function (m) { var n = numarMeniu(m[0]); return h`<button type="button" data-a="mergi" data-p="${m[0]}">${ic(m[0])}${m[1]}${n ? h`<span class="et gal">${n}</span>` : ''}</button>`; })}</div>`, []); },
+  adauga: function () {
+    var d = ruta.p === 'dosar' && dosarul(ruta.id), c = ruta.p === 'client' && clientul(ruta.id), a = d ? 'data-d="' + esc(d.id) + '"' : c ? 'data-c="' + esc(c.id) + '"' : '';
+    var f = fereastra('Adaugă', h`${d || c ? h`<p class="sec">${d ? 'La dosarul ' + d.numar : 'La clientul ' + c.nume}</p>` : ''}<div class="meniu">${[['notaNoua', 'nota', 'Notă'], ['termenNou', 'termene', 'Termen'], ['limitaNoua', 'azi', 'Termen de apel sau recurs'], ['sarcinaNoua', 'sarcini', 'Sarcină'], ['dosarNou', 'dosare', 'Dosar'], ['clientNou', 'clienti', 'Client']].map(function (x) { return h`<button type="button" data-a="${x[0]}" ${brut(a)}>${ic(x[1])}${x[2]}</button>`; })}</div>`, []);
+    $('.meniu', f).addEventListener('click', function (e) { if (e.target.closest('button')) setTimeout(function () { f.close(); }, 0); });
+  },
+
+  vazut: function (x, t) { fa('vazut', { ids: [x.id] }, '', t).catch(tacut); },
+  vazutTot: function (x, t) { fa('vazut', { ids: noutati().map(function (m) { return m.id; }) }, 'Noutățile rămân în istoricul dosarelor.', t).catch(tacut); },
+  bifeaza: function (x, t) { fa('sarcinaSalveaza', { id: x.id, gata: t.checked }, t.checked ? 'Sarcină terminată.' : '', t).catch(function () { deseneaza(); }); },
+  ziua: function (x, t, e) {
+    e.stopPropagation();
+    var l = termene(x.d, x.d), n = motivNelucrator(x.d);
+    fereastra(mare(dataLunga(x.d)), h`${n && ZILE.indexOf(n) < 0 ? h`<p class="sec">${n}, zi nelucrătoare</p>` : ''}${eSuprapus(l) ? h`<p><span class="et gal">Suprapunere</span></p>` : ''}<div>${l.length ? l.map(randTermen) : h`<p class="sec">Niciun termen în această zi.</p>`}</div>`, [['Adaugă un termen', '', function () { setTimeout(function () { formaTermen({ data: x.d }); }, 0); }]]);
+  },
+
+  clientNou: function () { formaClient(); },
+  clientEdit: function (x) { formaClient(clientul(x.id)); },
+  clientCauta: function (x, t) { spune('Caut pe portal…'); fa('clientCauta', { id: x.id }, '', t).then(function (r) { spune(r.atentie || (r.noi ? plural(r.noi, 'dosar găsit', 'dosare găsite') + ', de confirmat.' : 'Niciun dosar nou pe acest nume.'), r.noi ? { buton: 'Vezi', cand: function () { ACT.confClient({ id: x.id }); } } : {}); }).catch(tacut); },
+  confClient: function (x) { filtre.conf = { c: x.id, an: '' }; mergi('confirmat'); },
+
+  dosarNou: function (x) {
+    fereastra('Dosar nou', h`${camp('numar', 'Numărul dosarului', '', { ajutor: 'De exemplu 1234/302/2026. Restul se aduce de pe portal.', extra: 'autofocus inputmode="text"' })}${alegere('client', 'Client', optClienti('Aleg mai târziu'), x.c)}
+      <details><summary style="cursor:pointer;min-height:44px">Nu este pe portal (portalul nou, Înalta Curte)</summary><div class="f">${alegere('inst', 'Instanța', optInst('Necunoscută'))}${camp('obiect', 'Obiect', '')}</div></details>`, [['Adaugă', 'p', function (v) {
+      return server('dosarAdauga', { numar: v.numar, clienti: v.client ? [v.client] : [], inst: v.inst, obiect: v.obiect }).then(function (r) {
+        spune(r.exista ? 'Dosarul exista deja.' : r.gasit ? 'Dosarul a fost adus de pe portal.' : r.eroare ? 'Salvat. ' + r.eroare + ' Îl caut din nou la verificarea următoare.' : 'Salvat, dar portalul nu îl arată. Îl caut din nou la fiecare verificare.');
+        mergi('dosar', r.id);
+      });
+    }]]);
+  },
+  dosarClient: function (x) {
+    var d = dosarul(x.id), p = partiD(d);
+    fereastra('Cine este clientul?', h`<p class="sec">${d.numar}. Poți alege mai mulți.</p>${p.length ? h`<div>${p.slice(0, 60).map(function (q) { return h`<label class="bif"><input type="checkbox" name="parte" data-lista="1" value="${q.nume}" ${brut(clientiiD(d).some(function (c) { return numeSePotriveste(c.nume, q.nume); }) ? 'checked' : '')}><span><b>${q.nume}</b> <span class="sec">${q.calitate}</span></span></label>`; })}</div>` : ''}${alegere('client', p.length ? 'Sau un client existent' : 'Client', optClienti('Niciunul'), '')}`, [['Client nou', '', function () { setTimeout(function () { formaClient({}, function (id) { server('dosarSalveaza', { id: d.id, clienti: d.clienti.concat([id]) }).catch(function (e) { spune(e.message, { eroare: true }); }); }); }, 0); }], ['Salvează', 'p', function (v) {
+      var nume = (v.parte || []), gasiti = v.client ? [v.client] : [], sir = Promise.resolve();
+      nume.forEach(function (n) {
+        sir = sir.then(function () {
+          var c = S.clienti.filter(function (y) { return numeSePotriveste(y.nume, n); })[0];
+          if (c) { gasiti.push(c.id); return null; }
+          return server('clientSalveaza', { nume: n }).then(function (id) { gasiti.push(id); });
+        });
+      });
+      return sir.then(function () { return server('dosarSalveaza', { id: d.id, clienti: gasiti.filter(function (y, i) { return gasiti.indexOf(y) === i; }) }); }).then(function () { spune('Clientul a fost salvat.'); });
+    }]]);
+  },
+  dosarMeniu: function (x) {
+    var d = dosarul(x.id), f = fereastra(d.numar, h`<div class="meniu">${[['dosarCiteste', 'Citește acum de pe portal'], ['dosarClient', 'Schimbă clientul'], ['dosarEdit', 'Modifică datele scrise de tine'], ['dosarLeaga', 'Leagă de alt dosar'], ['dosarUrmarire', d.urmarit === false ? 'Pornește urmărirea' : 'Oprește urmărirea'], ['dosarStare', activ(d) ? 'Mandat încheiat' : 'Redeschide dosarul'], ['dosarSterge', 'Șterge dosarul']].map(function (y) { return h`<button type="button" class="${y[0] === 'dosarSterge' ? 'rosu' : ''}" data-a="${y[0]}" data-id="${d.id}">${y[1]}</button>`; })}</div>`, []);
+    $('.meniu', f).addEventListener('click', function (e) { if (e.target.closest('button')) setTimeout(function () { f.close(); }, 0); });
+  },
+  dosarCiteste: function (x) { spune('Citesc de pe portal…'); fa('dosarCiteste', { id: x.id }).then(function (r) { spune(!r.gasit ? 'Portalul nu arată acest dosar. Datele salvate au rămas.' : r.modificari ? plural(r.modificari, 'schimbare găsită', 'schimbări găsite') + '.' : 'Nimic nou pe portal.'); }).catch(tacut); },
+  dosarEdit: function (x) { var d = dosarul(x.id); fereastra('Datele scrise de tine', h`<p class="sec">Se folosesc cât timp portalul nu aduce altele.</p>${alegere('inst', 'Instanța', optInst('Necunoscută'), d.inst)}${camp('obiect', 'Obiect', d.obiect)}${camp('stadiu', 'Stadiu', d.stadiu)}`, [['Salvează', 'p', function (v) { return server('dosarSalveaza', { id: d.id, inst: v.inst, obiect: v.obiect, stadiu: v.stadiu }).then(function () { spune('Salvat.'); }); }]]); },
+  dosarLeaga: function (x) { var d = dosarul(x.id), v = optDosare('Alege dosarul').filter(function (o) { return o[0] !== d.id; }); fereastra('Dosare legate', h`<p class="sec">Pentru același litigiu cu numere diferite. Fiecare își păstrează termenele.</p>${d.legate.map(function (i) { var y = dosarul(i); return y ? h`<label class="bif"><input type="checkbox" name="leg" data-lista="1" value="${i}" checked>${y.numar}, ${clientScurt(y)}</label>` : ''; })}${alegere('nou', 'Leagă și de', v)}`, [['Salvează', 'p', function (y) { return server('dosarSalveaza', { id: d.id, legate: (y.leg || []).concat(y.nou ? [y.nou] : []) }).then(function () { spune('Salvat.'); }); }]]); },
+  dosarUrmarire: function (x) { var d = dosarul(x.id); fa('dosarSalveaza', { id: d.id, urmarit: d.urmarit === false }, d.urmarit === false ? 'Dosarul se verifică din nou.' : 'Dosarul nu se mai verifică pe portal.').catch(tacut); },
+  dosarStare: function (x) { inchideMandat([x.id], activ(dosarul(x.id)) ? 'incheiat' : 'activ'); },
+  dosarSterge: function (x) { var d = dosarul(x.id); setTimeout(function () { intreaba('Ștergi dosarul ' + d.numar + '?', 'Se șterg și notele, sarcinile și termenele lui. Dacă s-a încheiat doar mandatul, alege „Mandat încheiat”.', 'Șterge tot', function () { return server('dosarSterge', { id: d.id }).then(function () { mergi('dosare'); spune('Dosarul a fost șters.'); }); }, true); }, 0); },
+  grupStare: function (x) { inchideMandat(ids(alese), x.v); },
+  grupClient: function () { var l = ids(alese); fereastra('Clientul pentru ' + plural(l.length, 'dosar', 'dosare'), alegere('c', 'Client', optClienti('Alege'), ''), [['Salvează', 'p', function (v) { if (!v.c) throw new Error('Alege clientul.'); var s = Promise.resolve(); l.forEach(function (i) { s = s.then(function () { return server('dosarSalveaza', { id: i, clienti: [v.c] }); }); }); return s.then(function () { alese = {}; deseneaza(); spune('Salvat.'); }); }]]); },
+
+  propusDa: function (x, t) { fa('dosarSalveaza', { id: x.id, clienti: [dosarul(x.id).propus] }, 'Confirmat.', t).catch(tacut); },
+  propusNu: function (x, t) { fa('dosarSalveaza', { id: x.id, propus: '' }, 'Dosarul rămâne fără client.', t).catch(tacut); },
+  propusiDa: function () { var l = clientiPropusi(); intreaba('Confirmi toate propunerile?', plural(l.length, 'dosar primește', 'dosare primesc') + ' clientul propus. Le poți schimba oricând din pagina dosarului.', 'Confirm', function () { var s = Promise.resolve(); l.forEach(function (d) { s = s.then(function () { return server('dosarSalveaza', { id: d.id, clienti: [d.propus] }); }); }); return s.then(function () { spune('Confirmate.'); }); }); },
+  candDa: function (x, t) { fa('candidatDa', { ids: [x.id] }, 'Dosarul a intrat la client. Se citește complet la verificarea următoare.', t).catch(tacut); },
+  candNu: function (x, t) { fa('candidatNu', { ids: [x.id] }, '', t).then(function () { spune('Nu mai este anunțat.', { buton: 'Anulează', cand: function () { fa('candidatInapoi', { ids: [x.id] }).catch(tacut); } }); }).catch(tacut); },
+  candInapoi: function (x, t) { fa('candidatInapoi', { ids: [x.id] }, '', t).catch(tacut); },
+  candDaMulti: function (x, t) { fa('candidatDa', { ids: ids(alese) }, 'Dosarele au intrat la clienți.', t).then(function () { alese = {}; deseneaza(); }).catch(tacut); },
+  candNuMulti: function (x, t) { var l = ids(alese); fa('candidatNu', { ids: l }, '', t).then(function () { alese = {}; deseneaza(); spune(plural(l.length, 'dosar respins', 'dosare respinse') + '.', { buton: 'Anulează', cand: function () { fa('candidatInapoi', { ids: l }).catch(tacut); } }); }).catch(tacut); },
+
+  notaNoua: function (x) {
+    if (x.d || x.c) return scrieNota({ d: x.d, c: x.c, s: x.s });
+    fereastra('Notă nouă', h`${alegere('d', 'Dosar', optDosare('Alege dosarul'))}${alegere('c', 'Sau client', optClienti('Alege clientul'))}`, [['Continuă', 'p', function (v) { if (!v.d && !v.c) throw new Error('Alege un dosar sau un client.'); setTimeout(function () { scrieNota({ d: v.d, c: v.d ? '' : v.c }); }, 0); }]]);
+  },
+  nota: function (x) { scrieNota({ id: x.id }); },
+  sarcinaNoua: function (x) { formaSarcina({ dosarId: x.d, clientId: x.c }); },
+  sarcina: function (x) { formaSarcina(gaseste('sarcini', x.id)); },
+  pasi: function (x) {
+    fereastra('Listă de pași', h`${alegere('l', 'Pentru', Object.keys(PASI).map(function (k) { return [k, k]; }))}<div id="lp"></div>`, [['Adaugă pașii bifați', 'p', function (v) { if (!(v.pas || []).length) throw new Error('Bifează cel puțin un pas.'); return server('sarcinaSalveaza', { mai: v.pas.map(function (t) { return { text: t, dosarId: x.d }; }) }).then(function () { spune('Pașii au fost adăugați la sarcini.'); }); }]]);
+    function arata() { $('#lp').innerHTML = pune(PASI[$('[name=l]').value].map(function (p) { return h`<label class="bif"><input type="checkbox" name="pas" data-lista="1" value="${p}" checked>${p}</label>`; })); }
+    $('[name=l]').addEventListener('change', arata); arata();
+  },
+  termenNou: function (x) { formaTermen(null, dosarul(x.d)); },
+  termen: function (x) { formaTermen(gaseste('termene', x.id)); },
+  limitaNoua: function (x) {
+    if (x.d) return formaLimita(null, dosarul(x.d));
+    fereastra('Termen de apel sau recurs', alegere('d', 'Dosar', optDosare('Alege dosarul')), [['Continuă', 'p', function (v) { if (!v.d) throw new Error('Alege dosarul.'); setTimeout(function () { formaLimita(null, dosarul(v.d)); }, 0); }]]);
+  },
+  limita: function (x) { formaLimita(gaseste('termene', x.id)); },
+  vedere: function (x) { filtre.te.v = x.v; tine('vedere', x.v); deseneaza(); },
+  luna: function (x) { var p = filtre.te.l.split('-').map(Number), n = p[0] * 12 + p[1] - 1 + +x.n; filtre.te.l = x.n === '0' ? S.azi.slice(0, 7) : Math.floor(n / 12) + '-' + doua(n % 12 + 1); deseneaza(); },
+
+  fisa: function (x) {
+    var d = dosarul(x.id), t = textFisa(d), b = [['Copiază textul', '', function (v, bt, w) { copiaza($('.fisa', w).innerText); return false; }]];
+    if (!DEMO) b.push(['Tipărește', 'p', function () { $('#tipar').innerHTML = pune(t); setTimeout(function () { window.print(); }, 60); }]);
+    fereastra('Fișa de ședință', h`<div class="fisa">${t}</div>`, b, { lat: true });
+  },
+  mesaj: function (x) {
+    var d = dosarul(x.id), c = clientiiD(d)[0];
+    fereastra('Mesaj pentru client', h`<p class="sec">Aplicația îl pregătește, tu îl trimiți. Notele tale nu apar în el.</p><label class="c">Textul<textarea name="t" style="min-height:300px">${textMesaj(d)}</textarea></label>`, [c && c.email ? ['Deschide în e-mail', '', function (v) { var a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent('Dosarul ' + d.numar) + '&body=' + encodeURIComponent(v.t); a.target = '_blank'; a.click(); return false; }] : null, ['Copiază', 'p', function (v) { copiaza(v.t); return false; }]].filter(Boolean));
+  },
+  onorariu: function (x) {
+    var d = dosarul(x.id), o = d.onorariu || { plati: [] };
+    fereastra('Onorariu', h`<div class="doua">${camp('suma', 'Suma convenită', o.suma, { tip: 'number', extra: 'min="0" step="0.01"' })}${alegere('moneda', 'Moneda', [['RON', 'lei'], ['EUR', 'euro']], o.moneda)}</div>${o.plati.map(function (p, i) { return h`<label class="bif"><input type="checkbox" name="p" data-lista="1" value="${i}" checked>Plată din ${dataScurta(p.data)}: ${bani(p.suma, o.moneda)}</label>`; })}`, [['Salvează', 'p', function (v) { return server('dosarSalveaza', { id: d.id, onorariu: { suma: v.suma, moneda: v.moneda, plati: o.plati.filter(function (p, i) { return (v.p || []).indexOf(String(i)) >= 0; }) } }).then(function () { spune('Salvat.'); }); }]]);
+  },
+  plata: function (x) { var d = dosarul(x.id); fereastra('Plată primită', h`<div class="doua">${camp('suma', 'Suma', '', { tip: 'number', extra: 'min="0" step="0.01" autofocus' })}${camp('data', 'Data', S.azi, { tip: 'date' })}</div>`, [['Adaugă', 'p', function (v) { if (!(+v.suma > 0)) throw new Error('Scrie suma.'); return server('dosarSalveaza', { id: d.id, onorariu: { suma: d.onorariu.suma, moneda: d.onorariu.moneda, plati: d.onorariu.plati.concat([{ data: v.data, suma: +v.suma }]) } }).then(function () { spune('Plata a fost adăugată.'); }); }]]); },
+
+  analizeaza: function (x, t) {
+    var l = $('#ilink').value.split(/\s+/).filter(Boolean), txt = $('#itext').value, tab = [];
+    if (txt.trim()) { var sep = txt.indexOf('\t') >= 0 ? '\t' : /;/.test(txt.split('\n')[0]) ? ';' : ','; tab.push({ nume: 'Tabelul lipit', randuri: txt.split(/\r?\n/).filter(function (r) { return r.trim(); }).map(function (r) { return imparte(r, sep); }) }); }
+    fa('importAnalizeaza', { linkuri: l, tabele: tab }, '', t).then(function (p) { importul = { plan: p, scoase: {} }; deseneaza(); window.scrollTo(0, 0); }).catch(tacut);
+  },
+  impV: function (x) { importul.v = x.v; deseneaza(); },
+  impScoate: function (x) { importul.scoase[x.n] = !importul.scoase[x.n]; deseneaza(); },
+  importInapoi: function () { importul = null; deseneaza(); },
+  aplicaImport: function (x, t) {
+    var l = importul.plan.dosare.filter(function (o) { return !importul.scoase[o.numar]; });
+    if (!l.length) return spune('Nu ai ales niciun dosar.', { eroare: true });
+    fa('importAplica', { dosare: l, titlu: importul.plan.surse.map(function (s) { return s.nume; }).join(', ') }, '', t).then(function (r) {
+      importul = null; mergi('dosare');
+      spune(plural(r.dosare, 'dosar adăugat', 'dosare adăugate') + ', ' + plural(r.clienti, 'client', 'clienți') + '. Pornesc prima citire de pe portal.');
+      return ACT.verificaAcum({}, null);
+    }).catch(tacut);
+  },
+  anuleazaImport: function (x) { intreaba('Anulezi importul?', 'Se scot dosarele și clienții adăugați de el. Rămân cele la care ai scris între timp o notă, o sarcină sau un termen.', 'Anulează importul', function () { return server('importAnuleaza', { id: x.id }).then(function (r) { spune('Importul a fost anulat.' + (r.pastrate ? ' Au rămas ' + r.pastrate + ', la care ai lucrat.' : '')); }); }, true); },
+
+  verificaAcum: function (x, t) { return fa('verificaAcum', {}, '', t).then(function (r) { spune(r.pornit ? 'Verificarea pornește. Poți lucra mai departe.' : 'O verificare este deja în curs.'); vegheaza.cerut = true; if (r.pornit) { vegheaza.vechea = S.rulare ? S.rulare.id : ''; vegheaza.panaLa = Date.now() + 5 * 60 * 1000; if ($('#mers')) $('#mers').textContent = 'pornește o verificare…'; } if (DEMO) DEMO.porneste(); vegheaza(); }).catch(tacut); },
+  demoVerifica: function () { DEMO.schimba(); ACT.verificaAcum({}, null); },
+  salveazaSetari: function (x, t) { var v = citesteForma($('#fset')); v.ore = v.ore.split(/[^\d]+/).filter(Boolean); v.mementouri = v.mementouri.split(/[^\d]+/).filter(Boolean); fa('setariSalveaza', v, 'Setările au fost salvate.', t).catch(tacut); },
+  instante: function () {
+    fereastra('Instanțe verificate automat', h`<div>${optInst('').slice(1).filter(function (i) { return i[0] !== 'ICCJ'; }).sort(function (a, b) { return (S.netrecute.indexOf(b[0]) >= 0) - (S.netrecute.indexOf(a[0]) >= 0); }).map(function (i) { return h`<label class="bif"><input type="checkbox" name="i" data-lista="1" value="${i[0]}" ${brut(S.netrecute.indexOf(i[0]) >= 0 ? 'checked' : '')}>${i[1]}</label>`; })}</div>`, [['Salvează', 'p', function (v) { return server('setariSalveaza', { instanteNetrecute: v.i || [] }).then(function () { spune('Lista a fost salvată.'); }); }]]);
+  },
+  raport: function (x, t) { fa('raport', {}, '', t).then(function (r) { arataMail(r.subiect, r.html); }).catch(tacut); },
+  vezMail: function (x) { var m = DEMO.mailuri()[+x.i]; arataMail(m.subject, m.htmlBody); },
+  calendarAcum: function (x, t) { fa('calendarAcum', {}, '', t).then(function (r) { spune(r.ramase ? 'Calendarul se completează; restul termenelor intră în câteva minute.' : 'Calendarul este la zi.'); }).catch(tacut); },
+  exporta: function (x, t) { fa('exportFoaie', {}, '', t).then(function (r) { fereastra('Exportul este gata', h`<p>Este o foaie în contul tău Google. Din ea: Fișier, Descarcă, Microsoft Excel.</p><p><a class="b p" href="${r.url}" target="_blank" rel="noopener">Deschide foaia</a></p>`, []); }).catch(tacut); },
+  copii: function (x, t) {
+    fa('copii', {}, '', t).then(function (l) {
+      fereastra('Copii de siguranță', h`<p class="sec">Una pe zi, făcută la prima verificare.</p>${l.length ? alegere('z', 'Restaurează starea din', l.map(function (z) { return [z, dataLunga(z)]; })) : h`<p>Nicio copie încă.</p>`}`, [['Fă o copie acum', '', function () { return server('copieAcum').then(function () { spune('Copia de azi este gata.'); }); }]].concat(l.length ? [['Restaurează', 'r', function (v, b, w) { intreaba('Restaurezi starea din ' + dataScurta(v.z) + '?', 'Tot ce ai adăugat sau schimbat după acea copie se pierde.', 'Restaurează', function () { return server('restaureaza', { ziua: v.z }).then(function () { w.close(); spune('Datele au fost restaurate.'); }); }, true); return false; }]] : []));
+    }).catch(tacut);
+  }
+};
+function inchideMandat(l, stare) {
+  function du() { return server('dosareStare', { ids: l, stare: stare }).then(function (r) {
+    alese = {}; deseneaza();
+    spune(stare === 'incheiat' ? 'Mandat încheiat. Dosarul nu se mai verifică.' : 'Redeschis. Se verifică din nou.');
+    if (r.clientiFaraDosare.length) setTimeout(function () { intreaba('Oprești și căutarea după nume?', r.clientiFaraDosare.map(function (i) { return clientul(i).nume; }).join(', ') + ' nu mai are niciun dosar activ. Dacă oprești, nu se mai caută dosare noi pe acest nume.', 'Oprește căutarea', function () { return server('clientiStare', { ids: r.clientiFaraDosare, activ: false }).then(function () { spune('Clientul a fost trecut la încheiați.'); }); }); }, 0);
+  }); }
+  if (stare === 'activ') return du().catch(function (e) { spune(e.message, { eroare: true }); });
+  setTimeout(function () { intreaba(l.length > 1 ? 'Închizi mandatul la ' + plural(l.length, 'dosar', 'dosare') + '?' : 'Închizi mandatul?', 'Se oprește verificarea și dispar mementourile viitoare. Îl poți redeschide oricând. Datele de pe portal se șterg după 1095 de zile, notele tale rămân.', 'Mandat încheiat', du); }, 0);
+}
+function formaSarcina(s) {
+  s = s || {};
+  fereastra(s.id ? 'Modifică sarcina' : 'Sarcină nouă', h`${camp('text', 'Ce ai de făcut', s.text, { extra: 'autofocus maxlength="500"' })}${camp('limita', 'Până la', s.limita, { tip: 'date', ajutor: 'Opțional' })}${alegere('dosarId', 'Dosar', optDosare('Fără dosar'), s.dosarId)}${alegere('clientId', 'Client', optClienti('Fără client'), s.clientId)}`,
+    [].concat(s.id ? [['Șterge', 'r', function () { return server('sarcinaSterge', { id: s.id }).then(function () { spune('Sarcina a fost ștearsă.'); }); }]] : [], [['Salvează', 'p', function (v) { return server('sarcinaSalveaza', { id: s.id, text: v.text, limita: v.limita, dosarId: v.dosarId, clientId: v.clientId }).then(function () { spune('Sarcina a fost salvată.'); }); }]]));
+}
+/* E-mailul își are stilurile lui, de aceea stă într-un cadru separat de pagină. */
+function arataMail(t, html) {
+  var f = fereastra(t, h`<div class="mail" style="border-radius:12px;overflow:hidden"></div>`, [], { lat: true });
+  $('.mail', f).attachShadow({ mode: 'open' }).innerHTML = html;
+}
+/* Un rând de tabel lipit, cu ghilimele pentru celulele care conțin separatorul. */
+function imparte(r, sep) {
+  var o = [], c = '', in2 = false;
+  for (var i = 0; i < r.length; i++) {
+    if (r[i] === '"') { if (in2 && r[i + 1] === '"') { c += '"'; i++; } else in2 = !in2; } else if (r[i] === sep && !in2) { o.push(c); c = ''; } else c += r[i];
+  }
+  o.push(c);
+  return o.map(function (x) { return x.trim(); });
+}
+
+/* Pornirea */
+ruta = dinHash();
+server('stare').then(function (r) {
+  S = r; deseneaza();
+  if (S.rulare && !S.rulare.gata) vegheaza();
+}).catch(function (e) { $('#radacina').innerHTML = pune(h`<div class="incarca">${SIGLA}<p>${e.message}</p><button class="b" onclick="location.reload()">Încearcă din nou</button></div>`); });
+/* Telefonul ține pagina deschisă zile întregi: la revenire se citesc datele noi. */
+var plecat = 0;
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) plecat = Date.now();
+  else if (S && plecat && Date.now() - plecat > 5 * 60 * 1000 && !$('dialog[open]') && !importul) reincarca().catch(tacut);
+});
+
+</script>
+</body>
+</html>
