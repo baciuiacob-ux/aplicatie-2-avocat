@@ -292,6 +292,37 @@ function numeSePotriveste(cautat, parte) {
   });
 }
 
+/* Un client poate fi trecut ca „POPA ANA și POPA ION” sau „X SRL (fosta Y SRL)”. Portalul nu găsește nimic după
+   un asemenea nume, deci se caută fiecare nume separat. Unde împărțirea nu este sigură, numele rămâne întreg. */
+function desparteNume(s) {
+  var r = [], t = curat(s), m = t.match(/^(.+?)\s*\(\s*(?:fost[aă]?|actual[aă]?|zis[aă]?|n[aă]scut[aă]?)\s+([^)]+)\)\s*(.*)$/i);
+  if (m) {
+    var inainte = m[1].split(' '), vechi = curat(m[2]);
+    r.push(curat(m[1] + ' ' + m[3]));
+    if (esteFirma(t) || vechi.indexOf(' ') > 0) r.push(vechi);
+    else r.push(m[3] ? curat(inainte.slice(0, -1).concat(vechi, m[3]).join(' ')) : curat([vechi].concat(inainte.slice(1)).join(' ')));
+  } else r.push(t);
+  var toate = [];
+  r.forEach(function (n) {
+    var b = n.split(/\s+(?:și|şi|si)\s+|\s+&\s+/i), firma = esteFirma(n);
+    var sigur = b.length > 1 && n.indexOf(',') < 0 && b.every(function (x) { return firma ? esteFirma(x) && normNume(x).length >= 3 : normText(x).split(' ').length >= 2; });
+    (sigur ? b : [n]).forEach(function (x) { if (toate.indexOf(x) < 0) toate.push(x); });
+  });
+  return toate;
+}
+function numeDeCautat(c) {
+  var r = [], v = {};
+  [c.nume].concat(c.variante || []).forEach(function (n) {
+    desparteNume(n).forEach(function (x) { var k = normNume(x); if (k.length >= 4 && !v[k]) { v[k] = 1; r.push(x); } });
+  });
+  return r;
+}
+/* Mai mulți oameni trecuți într-un singur nume, dar care nu se pot despărți sigur. */
+function numeNesigur(c) {
+  return !esteFirma(c.nume) && numeDeCautat(c).some(function (n) { return /,|\s(și|şi|si)\s/i.test(n); });
+}
+function esteNumele(c, parte) { return numeDeCautat(c).some(function (n) { return numeSePotriveste(n, parte); }); }
+
 /* Numărul de dosar: fără spații, terminațiile (/a1, asterisc) se păstrează, pentru că arată alt dosar. */
 var FORMA_NUMAR = /^\d+\/\d+\/\d{4}(\*+)?(\/a?\d+(\.\d+)*(\*+)?)*$/;
 function normNumar(s) {
@@ -768,7 +799,7 @@ function pagClient() {
   ${conf ? h`<div class="avert"><div><b>${plural(conf, 'dosar găsit', 'dosare găsite')}</b> pe acest nume așteaptă confirmarea ta.</div><button class="b g" data-a="confClient" data-id="${c.id}">Vezi</button></div>` : ''}
   <div class="doi" style="padding-top:0"><div><div class="titlu"><h2>Dosare (${ale.length})</h2><button class="b l" data-a="dosarNou" data-c="${c.id}">Adaugă dosar</button></div><div class="foaie">${ale.length ? ale.sort(function (a, b) { return (activ(b) - activ(a)) || (((urmatorul(a) || {}).data || '9') < ((urmatorul(b) || {}).data || '9') ? -1 : 1); }).map(randDosar) : h`<div class="gol"><b>Niciun dosar</b></div>`}</div>
     <div class="titlu" style="margin-top:24px"><h2>Note (${note.length})</h2></div>${listaNote(note, true)}</div>
-  <div><div class="titlu"><h2>Date</h2></div><div class="foaie"><dl class="date">${[['Telefon', c.tel ? h`<a href="tel:${c.tel.replace(/[^\d+]/g, '')}">${c.tel}</a>` : ''], ['E-mail', c.email ? h`<a href="mailto:${c.email}">${c.email}</a>` : ''], ['Nume căutate', h`${[c.nume].concat(c.variante || []).join('; ')}${c.cauta === false ? h`<br><span class="et gal">căutarea este oprită</span>` : ''}`], ['Observații', c.obs]].map(function (x) { return h`<dt>${x[0]}</dt><dd>${pune(x[1]) ? x[1] : h`<span class="sec">necompletat</span>`}</dd>`; })}</dl></div>
+  <div><div class="titlu"><h2>Date</h2></div><div class="foaie"><dl class="date">${[['Telefon', c.tel ? h`<a href="tel:${c.tel.replace(/[^\d+]/g, '')}">${c.tel}</a>` : ''], ['E-mail', c.email ? h`<a href="mailto:${c.email}">${c.email}</a>` : ''], ['Nume căutate', h`${numeDeCautat(c).join('; ')}${numeNesigur(c) ? h`<br><span class="et gal">pare că sunt mai mulți oameni; scrie-i pe rânduri la „Alte nume”</span>` : ''}${c.cauta === false ? h`<br><span class="et gal">căutarea este oprită</span>` : ''}`], ['Observații', c.obs]].map(function (x) { return h`<dt>${x[0]}</dt><dd>${pune(x[1]) ? x[1] : h`<span class="sec">necompletat</span>`}</dd>`; })}</dl></div>
     ${rest.length ? h`<div class="foaie"><h3>Onorarii</h3>${rest.map(function (m) { return h`<p class="suma" style="margin-top:6px">${bani(on[m][0] - on[m][1], m)}</p><p class="sec">de încasat din ${bani(on[m][0], m)} conveniți</p>`; })}</div>` : ''}
     <div class="titlu" style="margin-top:24px"><h2>Sarcini</h2><button class="b l" data-a="sarcinaNoua" data-c="${c.id}">Adaugă</button></div><div class="foaie">${sar.length ? sar.sort(function (a, b) { return (a.gata - b.gata) || ((a.limita || '9') < (b.limita || '9') ? -1 : 1); }).map(randSarcina) : h`<p class="sec">Nicio sarcină.</p>`}</div></div></div></div>`;
 }
@@ -1197,11 +1228,11 @@ var ACT = {
   },
   dosarClient: function (x) {
     var d = dosarul(x.id), p = partiD(d);
-    fereastra('Cine este clientul?', h`<p class="sec">${d.numar}. Poți alege mai mulți.</p>${p.length ? h`<div>${p.slice(0, 60).map(function (q) { return h`<label class="bif"><input type="checkbox" name="parte" data-lista="1" value="${q.nume}" ${brut(clientiiD(d).some(function (c) { return numeSePotriveste(c.nume, q.nume); }) ? 'checked' : '')}><span><b>${q.nume}</b> <span class="sec">${q.calitate}</span></span></label>`; })}</div>` : ''}${alegere('client', p.length ? 'Sau un client existent' : 'Client', optClienti('Niciunul'), '')}`, [['Client nou', '', function () { setTimeout(function () { formaClient({}, function (id) { server('dosarSalveaza', { id: d.id, clienti: d.clienti.concat([id]) }).catch(function (e) { spune(e.message, { eroare: true }); }); }); }, 0); }], ['Salvează', 'p', function (v) {
+    fereastra('Cine este clientul?', h`<p class="sec">${d.numar}. Poți alege mai mulți.</p>${p.length ? h`<div>${p.slice(0, 60).map(function (q) { return h`<label class="bif"><input type="checkbox" name="parte" data-lista="1" value="${q.nume}" ${brut(clientiiD(d).some(function (c) { return esteNumele(c, q.nume); }) ? 'checked' : '')}><span><b>${q.nume}</b> <span class="sec">${q.calitate}</span></span></label>`; })}</div>` : ''}${alegere('client', p.length ? 'Sau un client existent' : 'Client', optClienti('Niciunul'), '')}`, [['Client nou', '', function () { setTimeout(function () { formaClient({}, function (id) { server('dosarSalveaza', { id: d.id, clienti: d.clienti.concat([id]) }).catch(function (e) { spune(e.message, { eroare: true }); }); }); }, 0); }], ['Salvează', 'p', function (v) {
       var nume = (v.parte || []), gasiti = v.client ? [v.client] : [], sir = Promise.resolve();
       nume.forEach(function (n) {
         sir = sir.then(function () {
-          var c = S.clienti.filter(function (y) { return numeSePotriveste(y.nume, n); })[0];
+          var c = S.clienti.filter(function (y) { return esteNumele(y, n); })[0];
           if (c) { gasiti.push(c.id); return null; }
           return server('clientSalveaza', { nume: n }).then(function (id) { gasiti.push(id); });
         });

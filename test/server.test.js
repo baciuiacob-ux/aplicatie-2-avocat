@@ -353,3 +353,23 @@ test('instalarea pune trei ore și se poate repeta', () => {
   a.api('setariSalveaza', { ore: [8, 20] });
   eq(a.G.declansatoare.map((t) => t.ora), [8, 20]);
 });
+
+test('clienți trecuți doi pe un rând sau cu numele vechi: se caută fiecare nume', () => {
+  const { c } = aplicatie();
+  eq(c.desparteNume('POPA ANA și POPA ION'), ['POPA ANA', 'POPA ION']);
+  eq(c.desparteNume('ALFA CITY & CLUB SRL (fosta ALFA CITY)'), ['ALFA CITY & CLUB SRL', 'ALFA CITY']);
+  eq(c.desparteNume('POPA (fosta DINU) ANA'), ['POPA ANA', 'DINU ANA']);
+  eq(c.desparteNume('POPA ANA (fostă DINU)'), ['POPA ANA', 'DINU ANA']);
+  eq(c.desparteNume('CONSTRUCȚII ȘI INSTALAȚII SRL'), ['CONSTRUCȚII ȘI INSTALAȚII SRL']);
+  eq(c.desparteNume('ALFA SRL și BETA SRL'), ['ALFA SRL', 'BETA SRL']);
+  // nesigur: al doilea ar putea fi doar un prenume, deci nu se ghicește
+  eq(c.desparteNume('POPA ANA, MARIA IOANA și ION'), ['POPA ANA, MARIA IOANA și ION']);
+  assert.equal(c.numeNesigur({ nume: 'POPA ANA, MARIA IOANA și ION' }), true);
+  assert.equal(c.numeNesigur({ nume: 'POPA ANA și POPA ION' }), false);
+
+  const a = aplicatie();
+  client(a, 'POPA ANA și POPA ION');
+  a.portal.dosare.push(P({ numar: '5/3/2026', parti: [['POPA ION', 'Pârât']] }));
+  a.verifica();
+  assert.equal(a.stare().candidati.length, 1);
+});

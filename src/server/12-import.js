@@ -109,7 +109,7 @@ function analizeazaTabele(tabele) {
   d.lista.forEach(function (o) {
     o.exista = !!existente[o.numar.toLowerCase()];
     if (!o.clienti.length) {
-      var g = alesi.filter(function (n) { return o.parti.some(function (p) { return numeSePotriveste(n, p.nume); }); });
+      var g = alesi.filter(function (n) { return o.parti.some(function (p) { return esteNumele({ nume: n }, p.nume); }); });
       if (g.length) o.propus = g[0];
     }
   });

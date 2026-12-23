@@ -235,11 +235,11 @@ var ACT = {
   },
   dosarClient: function (x) {
     var d = dosarul(x.id), p = partiD(d);
-    fereastra('Cine este clientul?', h`<p class="sec">${d.numar}. Poți alege mai mulți.</p>${p.length ? h`<div>${p.slice(0, 60).map(function (q) { return h`<label class="bif"><input type="checkbox" name="parte" data-lista="1" value="${q.nume}" ${brut(clientiiD(d).some(function (c) { return numeSePotriveste(c.nume, q.nume); }) ? 'checked' : '')}><span><b>${q.nume}</b> <span class="sec">${q.calitate}</span></span></label>`; })}</div>` : ''}${alegere('client', p.length ? 'Sau un client existent' : 'Client', optClienti('Niciunul'), '')}`, [['Client nou', '', function () { setTimeout(function () { formaClient({}, function (id) { server('dosarSalveaza', { id: d.id, clienti: d.clienti.concat([id]) }).catch(function (e) { spune(e.message, { eroare: true }); }); }); }, 0); }], ['Salvează', 'p', function (v) {
+    fereastra('Cine este clientul?', h`<p class="sec">${d.numar}. Poți alege mai mulți.</p>${p.length ? h`<div>${p.slice(0, 60).map(function (q) { return h`<label class="bif"><input type="checkbox" name="parte" data-lista="1" value="${q.nume}" ${brut(clientiiD(d).some(function (c) { return esteNumele(c, q.nume); }) ? 'checked' : '')}><span><b>${q.nume}</b> <span class="sec">${q.calitate}</span></span></label>`; })}</div>` : ''}${alegere('client', p.length ? 'Sau un client existent' : 'Client', optClienti('Niciunul'), '')}`, [['Client nou', '', function () { setTimeout(function () { formaClient({}, function (id) { server('dosarSalveaza', { id: d.id, clienti: d.clienti.concat([id]) }).catch(function (e) { spune(e.message, { eroare: true }); }); }); }, 0); }], ['Salvează', 'p', function (v) {
       var nume = (v.parte || []), gasiti = v.client ? [v.client] : [], sir = Promise.resolve();
       nume.forEach(function (n) {
         sir = sir.then(function () {
-          var c = S.clienti.filter(function (y) { return numeSePotriveste(y.nume, n); })[0];
+          var c = S.clienti.filter(function (y) { return esteNumele(y, n); })[0];
           if (c) { gasiti.push(c.id); return null; }
           return server('clientSalveaza', { nume: n }).then(function (id) { gasiti.push(id); });
         });

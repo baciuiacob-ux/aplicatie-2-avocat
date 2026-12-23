@@ -18,7 +18,7 @@ function pornesteVerificare(motiv) {
     Depozit.toate('dosare').forEach(function (d) { if (d.stare === 'activ' && d.urmarit !== false) coada.push(['d', d.id]); });
     Depozit.toate('clienti').forEach(function (c) {
       if (!c.activ || c.cauta === false) return;
-      [c.nume].concat(c.variante || []).forEach(function (n, i) { if (normNume(n).length >= 4) coada.push(['c', c.id, i]); });
+      numeDeCautat(c).forEach(function (n, i) { coada.push(['c', c.id, i]); });
     });
     puneSistem('rulare', {
       id: uid('r'), motiv: motiv, inceput: acumISO(), coada: coada, loc: 0, gata: false, cereri: 0,
@@ -64,7 +64,7 @@ function lucreazaLot(idRulare, lot) {
         if (d) { o.numar = d.numar; o.r = dosarDupaNumar(d.numar); }
       } else {
         var c = Depozit.ia('clienti', x[1]);
-        if (c) { o.nume = x[2] ? c.variante[x[2] - 1] : c.nume; if (o.nume) o.r = dosareDupaNume(o.nume); }
+        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume); }
       }
       esecuri = 0;
     } catch (e) { o.eroare = e.message; esecuri++; }

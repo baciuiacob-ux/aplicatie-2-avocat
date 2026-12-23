@@ -89,7 +89,7 @@ var API = {
   },
   /* Caută imediat pe portal după numele clientului. */
   clientCauta: function (p) {
-    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = [c.nume].concat(c.variante || []).map(function (n, i) {
+    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = numeDeCautat(c).map(function (n, i) {
       if (i) Utilities.sleep(PORTAL_PAUZA);
       return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) };
     });

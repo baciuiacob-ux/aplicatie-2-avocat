@@ -125,6 +125,37 @@ function numeSePotriveste(cautat, parte) {
   });
 }
 
+/* Un client poate fi trecut ca „POPA ANA și POPA ION” sau „X SRL (fosta Y SRL)”. Portalul nu găsește nimic după
+   un asemenea nume, deci se caută fiecare nume separat. Unde împărțirea nu este sigură, numele rămâne întreg. */
+function desparteNume(s) {
+  var r = [], t = curat(s), m = t.match(/^(.+?)\s*\(\s*(?:fost[aă]?|actual[aă]?|zis[aă]?|n[aă]scut[aă]?)\s+([^)]+)\)\s*(.*)$/i);
+  if (m) {
+    var inainte = m[1].split(' '), vechi = curat(m[2]);
+    r.push(curat(m[1] + ' ' + m[3]));
+    if (esteFirma(t) || vechi.indexOf(' ') > 0) r.push(vechi);
+    else r.push(m[3] ? curat(inainte.slice(0, -1).concat(vechi, m[3]).join(' ')) : curat([vechi].concat(inainte.slice(1)).join(' ')));
+  } else r.push(t);
+  var toate = [];
+  r.forEach(function (n) {
+    var b = n.split(/\s+(?:și|şi|si)\s+|\s+&\s+/i), firma = esteFirma(n);
+    var sigur = b.length > 1 && n.indexOf(',') < 0 && b.every(function (x) { return firma ? esteFirma(x) && normNume(x).length >= 3 : normText(x).split(' ').length >= 2; });
+    (sigur ? b : [n]).forEach(function (x) { if (toate.indexOf(x) < 0) toate.push(x); });
+  });
+  return toate;
+}
+function numeDeCautat(c) {
+  var r = [], v = {};
+  [c.nume].concat(c.variante || []).forEach(function (n) {
+    desparteNume(n).forEach(function (x) { var k = normNume(x); if (k.length >= 4 && !v[k]) { v[k] = 1; r.push(x); } });
+  });
+  return r;
+}
+/* Mai mulți oameni trecuți într-un singur nume, dar care nu se pot despărți sigur. */
+function numeNesigur(c) {
+  return !esteFirma(c.nume) && numeDeCautat(c).some(function (n) { return /,|\s(și|şi|si)\s/i.test(n); });
+}
+function esteNumele(c, parte) { return numeDeCautat(c).some(function (n) { return numeSePotriveste(n, parte); }); }
+
 /* Numărul de dosar: fără spații, terminațiile (/a1, asterisc) se păstrează, pentru că arată alt dosar. */
 var FORMA_NUMAR = /^\d+\/\d+\/\d{4}(\*+)?(\/a?\d+(\.\d+)*(\*+)?)*$/;
 function normNumar(s) {
@@ -869,7 +900,7 @@ function pornesteVerificare(motiv) {
     Depozit.toate('dosare').forEach(function (d) { if (d.stare === 'activ' && d.urmarit !== false) coada.push(['d', d.id]); });
     Depozit.toate('clienti').forEach(function (c) {
       if (!c.activ || c.cauta === false) return;
-      [c.nume].concat(c.variante || []).forEach(function (n, i) { if (normNume(n).length >= 4) coada.push(['c', c.id, i]); });
+      numeDeCautat(c).forEach(function (n, i) { coada.push(['c', c.id, i]); });
     });
     puneSistem('rulare', {
       id: uid('r'), motiv: motiv, inceput: acumISO(), coada: coada, loc: 0, gata: false, cereri: 0,
@@ -915,7 +946,7 @@ function lucreazaLot(idRulare, lot) {
         if (d) { o.numar = d.numar; o.r = dosarDupaNumar(d.numar); }
       } else {
         var c = Depozit.ia('clienti', x[1]);
-        if (c) { o.nume = x[2] ? c.variante[x[2] - 1] : c.nume; if (o.nume) o.r = dosareDupaNume(o.nume); }
+        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume); }
       }
       esecuri = 0;
     } catch (e) { o.eroare = e.message; esecuri++; }
@@ -1515,7 +1546,7 @@ function analizeazaTabele(tabele) {
   d.lista.forEach(function (o) {
     o.exista = !!existente[o.numar.toLowerCase()];
     if (!o.clienti.length) {
-      var g = alesi.filter(function (n) { return o.parti.some(function (p) { return numeSePotriveste(n, p.nume); }); });
+      var g = alesi.filter(function (n) { return o.parti.some(function (p) { return esteNumele({ nume: n }, p.nume); }); });
       if (g.length) o.propus = g[0];
     }
   });
@@ -1713,7 +1744,7 @@ var API = {
   },
   /* Caută imediat pe portal după numele clientului. */
   clientCauta: function (p) {
-    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = [c.nume].concat(c.variante || []).map(function (n, i) {
+    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = numeDeCautat(c).map(function (n, i) {
       if (i) Utilities.sleep(PORTAL_PAUZA);
       return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) };
     });
