@@ -95,7 +95,7 @@ function constatare() {
     a.forEach(function (t) { locuri[t.inst || t.titlu] = 1; });
     var dif = a.length === 2 && a[0].ora && a[1].ora ? minute(a[1].ora) - minute(a[0].ora) : null;
     return {
-      t: mare(ziScurt(zs)) + ', ai ' + plural(a.length, '', 'ședințe') + (dif === 0 ? ' la aceeași oră' : dif !== null && dif < 180 ? ' la ' + (dif < 60 ? plural(dif, 'minut', 'minute') : dif === 60 ? 'o oră' : Math.floor(dif / 60) + 'h' + (dif % 60 ? doua(dif % 60) : '')) + ' distanță' : ''),
+      t: mare(ziScurt(zs)).replace(/ (?=[a-z]+$)/, '\u00a0') + ', ai ' + plural(a.length, '', 'ședințe') + (dif === 0 ? ' la aceeași oră' : dif !== null && dif < 180 ? ' la ' + (dif < 60 ? plural(dif, 'minut', 'minute') : dif === 60 ? 'o oră' : Math.floor(dif / 60) + 'h' + (dif % 60 ? doua(dif % 60) : '')) + ' distanță' : ''),
       s: a.map(function (t) { return (t.ora ? t.ora + ' ' : '') + unde(t); }).join(' și ') + '. ' + (Object.keys(locuri).length > 1 ? 'Sunt în locuri diferite: ai timp să ceri substituire.' : 'Sunt în același loc.')
     };
   }

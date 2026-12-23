@@ -14,12 +14,18 @@ function pornesteVerificare(motiv) {
     var r = sistem('rulare', null);
     /* O rulare rămasă neterminată mai mult de două ore este abandonată. */
     if (r && !r.gata && milisecundeDeLa(r.inceput) < 2 * 3600 * 1000) return false;
-    var coada = [];
+    var coada = [], frecvente = sistem('frecvente', {}), azi = aziISO();
     Depozit.toate('dosare').forEach(function (d) { if (d.stare === 'activ' && d.urmarit !== false) coada.push(['d', d.id]); });
     Depozit.toate('clienti').forEach(function (c) {
       if (!c.activ || c.cauta === false) return;
-      numeDeCautat(c).forEach(function (n, i) { coada.push(['c', c.id, i]); });
+      numeDeCautat(c).forEach(function (n, i) {
+        var f = frecvente[normNume(n)];
+        /* Numele frecvente cer câte o căutare la fiecare instanță: o dată pe zi, nu de trei ori. */
+        if (f === undefined) coada.push(['c', c.id, i]);
+        else if (f !== azi) { listaNetrecute().forEach(function (inst) { coada.push(['c', c.id, i, inst]); }); frecvente[normNume(n)] = azi; }
+      });
     });
+    puneSistem('frecvente', frecvente);
     puneSistem('rulare', {
       id: uid('r'), motiv: motiv, inceput: acumISO(), coada: coada, loc: 0, gata: false, cereri: 0,
       dosare: 0, nume: 0, modificari: 0, noi: 0, initiale: 0, erori: [], negasite: [], esecuriLaRand: 0
@@ -47,15 +53,16 @@ function verificaMaiDeparte() {
       ScriptApp.newTrigger('continuaVerificarea').timeBased().after(60 * 1000).create();
       return;
     }
-    lucreazaLot(r.id, r.coada.slice(r.loc, r.loc + LOT));
+    lucreazaLot(r.id, r.coada.slice(r.loc, r.loc + LOT), start + BUGET_MS);
   }
   incheieVerificarea();
 }
 
 /* Întâi citește portalul, fără lacăt, ca aplicația să rămână folosibilă; apoi salvează tot lotul odată. */
-function lucreazaLot(idRulare, lot) {
+function lucreazaLot(idRulare, lot, pana) {
   var cereriInainte = _cereri, rez = [], la = 0, esecuri = sistem('rulare', {}).esecuriLaRand || 0;
   for (; la < lot.length; la++) {
+    if (la && Date.now() > pana) break;
     var x = lot[la], o = { x: x };
     if (_cereri) Utilities.sleep(PORTAL_PAUZA);
     try {
@@ -64,10 +71,13 @@ function lucreazaLot(idRulare, lot) {
         if (d) { o.numar = d.numar; o.r = dosarDupaNumar(d.numar); }
       } else {
         var c = Depozit.ia('clienti', x[1]);
-        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume); }
+        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume, x[3]); if (o.r && o.r.plin && !x[3]) o.frecvent = true; }
       }
       esecuri = 0;
-    } catch (e) { o.eroare = e.message; esecuri++; }
+    } catch (e) {
+      if (e.preaMulte && x[0] === 'c' && !x[3]) o.frecvent = true;
+      else { o.eroare = e.message; if (!e.preaMulte) esecuri++; }
+    }
     rez.push(o);
     if (esecuri >= 5) { la++; break; }
   }
@@ -75,6 +85,13 @@ function lucreazaLot(idRulare, lot) {
     var r = sistem('rulare', null), azi = aziISO(), acum = acumISO(), citiri = sistem('citiri', {});
     if (!r || r.id !== idRulare) return;
     rez.forEach(function (o) {
+      if (o.frecvent) {
+        var f = sistem('frecvente', {});
+        f[normNume(o.nume)] = azi;
+        puneSistem('frecvente', f);
+        listaNetrecute().forEach(function (inst) { r.coada.push(['c', o.x[1], o.x[2], inst]); });
+        return;
+      }
       if (o.eroare) {
         r.erori.push({ ce: o.x[0] === 'd' ? 'dosar' : 'nume', id: o.x[1], text: o.eroare });
         if (o.x[0] === 'd') { var z = citiri[o.x[1]] || {}; z.eroare = o.eroare; citiri[o.x[1]] = z; }
@@ -116,7 +133,10 @@ function salveazaCautare(r, o, azi, acum) {
   var c = Depozit.ia('clienti', o.x[1]);
   if (!c || !c.activ) return;
   r.nume++;
-  var primaOara = !(c.cautate || []).some(function (n) { return n === normNume(o.nume); });
+  /* La numele căutate pe instanțe, toate bucățile primei căutări rămân „prima căutare”. */
+  var cheieN = c.id + '|' + normNume(o.nume), prime = r.prime || (r.prime = {});
+  var stiut = (c.cautate || []).some(function (n) { return n === normNume(o.nume); }), primaOara = !stiut || !!prime[cheieN];
+  if (!stiut) prime[cheieN] = 1;
   var stiute = {};
   Depozit.toate('dosare').forEach(function (d) { stiute[d.numar.toLowerCase()] = 1; });
   var cand = {};
@@ -142,7 +162,7 @@ function salveazaCautare(r, o, azi, acum) {
     Depozit.pune('candidati', k);
     r.noi++;
   });
-  if (primaOara) { c.cautate = (c.cautate || []).concat([normNume(o.nume)]); Depozit.pune('clienti', c); }
+  if (!stiut) { c.cautate = (c.cautate || []).concat([normNume(o.nume)]); Depozit.pune('clienti', c); }
   if (o.r.plin) r.erori.push({ ce: 'limita', id: c.id, text: 'Numele „' + o.nume + '” are peste 1.000 de rezultate; portalul nu le arată pe toate.' });
 }
 

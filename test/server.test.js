@@ -373,3 +373,36 @@ test('clienți trecuți doi pe un rând sau cu numele vechi: se caută fiecare n
   a.verifica();
   assert.equal(a.stare().candidati.length, 1);
 });
+
+test('nume foarte frecvente: portalul dă eroare, căutarea se face pe fiecare instanță, o dată pe zi', () => {
+  const a = aplicatie({ dosare: [P({ numar: '5/3/2026', parti: [['POPA MARIA', 'Pârât']] }), P({ numar: '6/94/2026', inst: 'JudecatoriaBUFTEA', parti: [['POPA MARIA', 'Pârât']] })] });
+  a.portal.frecvente = ['Popa Maria'];
+  const id = client(a, 'Popa Maria');
+  assert.match(a.api('clientCauta', { id }).r.atentie, /foarte frecvent/);
+  a.verifica();
+  let st = a.stare();
+  assert.equal(st.candidati.length, 2);
+  assert.ok(st.candidati.every((k) => k.initial));
+  assert.equal(st.jurnal[0].erori, 0);
+  assert.equal(a.G.mailuri.length, 1);
+  const n = a.G.cereri.length;
+  a.la('2026-12-23T13:05:00+02:00'); a.verifica();
+  assert.equal(a.G.cereri.length, n);
+  // a doua zi: un dosar nou se anunță ca noutate
+  a.portal.dosare.push(P({ numar: '7/93/2026', inst: 'TribunalulILFOV', parti: [['POPA MARIA', 'Pârât']] }));
+  a.la('2026-12-24T07:05:00+02:00'); a.verifica();
+  st = a.stare();
+  assert.equal(st.candidati.length, 3);
+  assert.match(a.G.mailuri[0].subject, /1 dosar nou de confirmat/);
+});
+
+test('părți: domiciliul ales se desparte de nume, calitatea dublă se scurtează', () => {
+  const { c } = aplicatie();
+  const p = (n, q = '') => { const r = c.parteCurata(n, q); return [r.nume, r.ales || '', r.calitate]; };
+  eq(p('ALFA SRL CU SEDIUL ALES LA CABINET AVOCAT POPA', 'Reclamant Reclamant'), ['ALFA SRL', 'CU SEDIUL ALES LA CABINET AVOCAT POPA', 'Reclamant']);
+  eq(p('BETA S.R.L. LA AV. POPA ION', 'Petent Reclamant'), ['BETA S.R.L.', 'LA AV. POPA ION', 'Petent Reclamant']);
+  eq(p('POPA ANA DOM ALES LA DINU'), ['POPA ANA', 'DOM ALES LA DINU', '']);
+  eq(p('GAMA SRL ( FOSTA DELTA SRL)'), ['GAMA SRL ( FOSTA DELTA SRL)', '', '']);
+  eq(p('LA CABANA SRL'), ['LA CABANA SRL', '', '']);
+  eq(p('CASA DE PENSII A MUNICIPIULUI'), ['CASA DE PENSII A MUNICIPIULUI', '', '']);
+});

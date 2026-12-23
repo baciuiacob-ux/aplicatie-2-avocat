@@ -27,7 +27,8 @@ var ICOANE = {
   mai: '<path d="M4 7h16M4 12h16M4 17h16"/>', inapoi: '<path d="M14.500 6 8.500 12l6 6"/>', nota: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 12.500h4"/>'
 };
 function ic(n) { return brut('<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICOANE[n] + '</svg>'); }
-var SIGLA = brut('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h10l3 4h13v16H3z" fill="#ffc933"/><path d="M3 14h26v13H3z" fill="#fff"/><path d="m11 20 3.500 3.500L21.500 17" fill="none" stroke="#5a1226" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+/* Baveta de la robă: gulerul și cele două fâșii plisate. */
+var SIGLA = brut('<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M4 1h18v5H4z" fill="#fff"/><path d="M12.500 7.500H7L2.500 29l8.500 2z" fill="#fff"/><path d="M13.500 7.500H19L23.500 29 15 31z" fill="#b3adba"/></svg>');
 
 /* Memoria browserului: doar comodități și ciorne; poate lipsi. */
 function tine(k, v) { try { if (v === null) localStorage.removeItem('dosare:' + k); else localStorage.setItem('dosare:' + k, JSON.stringify(v)); } catch (e) { /* fără memorie locală */ } }

@@ -74,7 +74,7 @@ function citesteDosare(xml) {
       sectie: text(d, 'departament'), categorie: text(d, 'categorieCazNume') || text(d, 'categorieCaz'),
       stadiu: text(d, 'stadiuProcesualNume') || text(d, 'stadiuProcesual'), obiect: text(d, 'obiect'),
       parti: copii(d, 'parti', 'DosarParte').map(function (p) {
-        return { nume: text(p, 'nume'), calitate: text(p, 'calitateParte') };
+        return parteCurata(text(p, 'nume'), text(p, 'calitateParte'));
       }).filter(function (p) { return p.nume; }),
       sedinte: copii(d, 'sedinte', 'DosarSedinta').map(function (s) {
         return {
@@ -89,6 +89,15 @@ function citesteDosare(xml) {
       })
     };
   });
+}
+
+/* Instanțele scriu în numele părții și domiciliul ales („X SRL CU SEDIUL ALES LA CABINET AVOCAT…”), iar calitatea
+   vine uneori de două ori („Reclamant Reclamant”). */
+function parteCurata(nume, calitate) {
+  var m = nume.match(/^(.{3,}?)[\s,(-]+((?:CU\s+)?(?:SEDIUL|SED\.?|DOMICILIUL|DOM\.?)\s+(?:PROCESUAL\s+|PROC\.?\s+)?ALES\b.*|(?:PRIN|LA)\s+(?:AV\.?|AVOCAT|CAB\.?|CABINET|C\.\s?A\.?|SCA|S\.C\.A\.?)(?=[\s.]).*)$/i);
+  var j = calitate.length / 2 | 0, r = { nume: m ? curat(m[1]) : nume, calitate: calitate.slice(0, j) === calitate.slice(j + 1) ? calitate.slice(0, j) : calitate };
+  if (m) r.ales = curat(m[2]);
+  return r;
 }
 
 /* O cerere, cu cel mult 4 reîncercări la erori temporare. */
@@ -112,6 +121,11 @@ function cerePortal(p) {
       try { return citesteDosare(corp); } catch (e) { ultima = e; continue; }
     }
     ultima = new Error('Portalul a răspuns cu codul ' + cod + '.');
+    /* La numele foarte frecvente portalul dă eroare de fiecare dată; se caută apoi pe fiecare instanță. */
+    if (cod === 500 && /Eroare la cautarea dosarelor/i.test(corp)) {
+      ultima.preaMulte = true;
+      if (i >= 1 || p.institutie) break;
+    }
     if (cod >= 300 && cod < 500 && cod !== 429 && cod !== 408) break;
   }
   throw ultima;
@@ -121,8 +135,8 @@ function dosarDupaNumar(numar) {
   var n = normNumar(numar);
   return cerePortal({ numar: n }).filter(function (d) { return d.numar.toLowerCase() === n.toLowerCase(); });
 }
-function dosareDupaNume(nume) {
-  var toate = cerePortal({ nume: textPentruPortal(nume) });
+function dosareDupaNume(nume, inst) {
+  var toate = cerePortal({ nume: textPentruPortal(nume), institutie: inst });
   var ale = toate.filter(function (d) { return d.parti.some(function (p) { return numeSePotriveste(nume, p.nume); }); });
   ale.plin = toate.length >= 1000;
   return ale;

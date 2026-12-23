@@ -17,7 +17,7 @@ writeFileSync(rad + 'dist/google/Cod.gs', server);
 writeFileSync(rad + 'dist/google/index.html', pagina(comun + web));
 writeFileSync(rad + 'dist/google/appsscript.json', cit('src/server/appsscript.json'));
 
-const meta = '<meta name="claude:search" content="Aplicație pentru cabinetul unui avocat: clienți, dosare de instanță, termene, note, sarcini și verificarea portalului instanțelor. Demonstrație cu date inventate, în vișiniu, cu o condică a ședințelor pe 14 zile.">';
+const meta = '<meta name="claude:search" content="Aplicație pentru cabinetul unui avocat: clienți, dosare de instanță, termene, note, sarcini și verificarea portalului instanțelor. Demonstrație cu date inventate, în alb și negru, cu vișiniu la ce este urgent, și cu o condică a ședințelor pe 14 zile.">';
 const demo = `window.DEMO_DOSARE = (function () {\n${cit('src/demo/fals-google.js')}\n${cit('src/demo/date.js')}\n${server}\n${cit('src/demo/porneste.js')}\nreturn DEMO;\n})();\n`;
 writeFileSync(rad + 'dist/demo/index.html', pagina(demo + comun + web, meta));
 console.log('gata');

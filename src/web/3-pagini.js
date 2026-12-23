@@ -12,7 +12,7 @@ function numarMeniu(p) {
 function radacina(p) { return { client: 'clienti', dosar: 'dosare' }[p] || p; }
 
 function cadru(corp) {
-  var act = radacina(ruta.p), v = S.rulare && !S.rulare.gata, eAzi = act === 'azi';
+  var act = radacina(ruta.p), v = S.rulare && !S.rulare.gata;
   function buton(x, jos) {
     var n = numarMeniu(x[0]);
     return h`<button data-a="mergi" data-p="${x[0]}" ${brut(act === x[0] ? 'aria-current="page"' : '')}>${ic(x[0])}<span>${jos || x[1]}</span>${n ? h`<b>${n}</b>` : ''}</button>`;
@@ -21,7 +21,7 @@ function cadru(corp) {
   return h`${DEMO ? h`<div class="demo">Demonstrație cu persoane și dosare inventate. <button data-a="demoVerifica">Simulează o verificare a portalului</button></div>` : ''}
   <div class="app"><nav class="lat" aria-label="Meniu"><div class="marca">${SIGLA}Dosare</div>${MENIU.map(function (x) { return buton(x); })}
     <div class="stareV"><strong>${v ? 'Se verifică portalul' : 'Portal verificat'}</strong><span id="mers">${v ? S.rulare.loc + ' din ' + S.rulare.total : laMoment(S.stare.ultimaReusita)}</span></div></nav>
-  <div><div class="sus ${eAzi ? 'pevin' : ''}"><div class="cauta">${ic('cauta')}<input id="cauta" type="search" placeholder="Caută client, număr, notă" aria-label="Caută" autocomplete="off"><div id="gasite"></div></div>
+  <div><div class="sus"><div class="cauta">${ic('cauta')}<input id="cauta" type="search" placeholder="Caută client, număr, notă" aria-label="Caută" autocomplete="off"><div id="gasite"></div></div>
     <button class="b p" data-a="adauga" aria-label="Adaugă">${ic('plus')}<span>Adaugă</span></button></div><main id="pag">${corp}</main></div></div>
   <nav class="jos" aria-label="Meniu">${buton(['azi'], 'Azi')}${buton(['dosare'], 'Dosare')}${buton(['termene'], 'Termene')}${buton(['sarcini'], 'Sarcini')}
     <button data-a="maiMult" ${brut(['azi', 'dosare', 'termene', 'sarcini'].indexOf(act) < 0 ? 'aria-current="page"' : '')}>${ic('mai')}<span>Mai mult</span>${maiN ? h`<b>${maiN}</b>` : ''}</button></nav>`;
@@ -34,7 +34,7 @@ function pagAzi() {
   var nou = noutati(), lim = termene(plusZile(S.azi, -30), plusZile(S.azi, 30), function (t) { return t.fel === 'limita'; }), prop = propuneri();
   var sar = sarciniD().filter(function (s) { return s.limita && s.limita <= plusZile(S.azi, 7); }), conf = deConfirmat().length, pro = clientiPropusi().length;
   var st = S.stare, vechi = S.dosare.length && (!st.ultimaReusita || zileIntre(st.ultimaReusita.slice(0, 10), S.azi) >= 2), er = S.rulare && S.rulare.gata && S.rulare.erori.length;
-  return h`<section class="vin erou"><h1>${c.t}</h1><p>${c.s}</p>
+  return h`<section class="erou"><div class="rasfat"><div class="spus"><h1>${c.t}</h1><p>${c.s}</p></div>${urmeaza()}</div>
     <div class="condica" role="list">${zile.map(function (d) {
       var l = z[d] || [], x = dinISO(d), nel = motivNelucrator(d), arata = l.slice(0, 3);
       return h`<button role="listitem" class="zi ${d === S.azi ? 'azi' : eSuprapus(l) ? 'supra' : nel && !l.length ? 'liber' : ''}" data-a="ziua" data-d="${d}" aria-label="${dataLunga(d)}: ${l.length ? plural(l.length, 'termen', 'termene') : 'nimic'}">
@@ -51,6 +51,16 @@ function pagAzi() {
     ${lim.map(randLimita)}${sar.map(randSarcina)}
     ${!prop.length && !lim.length && !sar.length ? h`<div class="gol"><b>Nimic urgent</b><span>Aici apar termenele de apel și sarcinile din următoarele zile.</span></div>` : ''}</div>
     ${er ? h`<p class="mic sec" style="margin-top:14px">La ultima verificare, ${plural(S.rulare.erori.length, 'cerere nu a reușit', 'cereri nu au reușit')}. Se reiau la următoarea. <button class="b l s" data-a="mergi" data-p="setari">Vezi jurnalul</button></p>` : ''}</section></div>`}</div>`;
+}
+/* Ședința următoare, cu ce trebuie știut înainte de plecarea la instanță. */
+function urmeaza() {
+  var t = prezente(termene(S.azi)).filter(function (x) { return x.fel !== 'limita'; })[0];
+  if (!t) return '';
+  var n = zileIntre(S.azi, t.data), d = t.d;
+  return h`<aside class="urmeaza" aria-label="Ședința următoare"><div class="cand">${mare(n < 2 ? candva(t.data) + ', ' + ziScurt(t.data) : ziScurt(t.data) + ', ' + candva(t.data))}</div>
+    <div class="ora">${t.ora || 'fără oră'}</div><div class="cine">${d ? clientScurt(d) : t.titlu}</div>
+    <div class="unde">${[t.inst ? instN(t.inst) : t.loc, t.complet && 'completul ' + t.complet].filter(Boolean).join(', ')}</div>${d ? h`<div class="unde">${d.numar}</div>
+    <div class="sir"><button class="b p" data-a="fisa" data-id="${d.id}">Fișa de ședință</button><button class="b" data-a="dosar" data-id="${d.id}">Deschide dosarul</button></div>` : ''}</aside>`;
 }
 function inceput() {
   return h`<div class="doi"><div class="foaie"><h2>Adu dosarele pe care le ai</h2><p style="margin:8px 0 16px">Din foi Google sau dintr-un tabel lipit. Vezi ce intră înainte să se salveze ceva.</p><button class="b p" data-a="mergi" data-p="import">Deschide importul</button></div>
@@ -197,12 +207,12 @@ function pagDosar() {
 }
 function filaRezumat(d, e, mele, cit) {
   var p = partiD(d), g = {}, ord = [];
-  p.forEach(function (x) { var c = x.calitate || 'Parte'; if (!g[c]) { g[c] = []; ord.push(c); } g[c].push(x.nume); });
+  p.forEach(function (x) { var c = x.calitate || 'Parte'; if (!g[c]) { g[c] = []; ord.push(c); } g[c].push(x); });
   var leg = d.legate.map(dosarul).filter(Boolean);
   return h`<div class="doi" style="padding-top:0"><div class="foaie"><dl class="date">${[['Instanța', instN(instD(d))], ['Secția', e && e.sectie], ['Obiect', mare(obiectD(d))], ['Materie', e && e.categorie], ['Stadiu', stadiuD(d)], ['Număr vechi', e && e.numarVechi], ['Dosare legate', leg.length ? leg.map(function (x, i) { return h`${i ? ', ' : ''}<button class="leg" data-a="dosar" data-id="${x.id}">${x.numar}</button>`; }) : ''],
     ['Căi de atac', d.etape.some(function (x) { return x.cai.length; }) ? d.etape.map(function (x) { return x.cai.map(function (c) { return h`<div>${c.tip}, ${c.parte}${c.data ? ', ' + dataScurta(c.data) : ''}</div>`; }); }) : '']].filter(function (x) { return x[1]; }).map(function (x) { return h`<dt>${x[0]}</dt><dd>${x[1]}</dd>`; })}</dl>
     <p class="sec mic" style="margin-top:18px;border-top:1px solid var(--linie);padding-top:12px">${d.datePortalSterse ? 'Datele de pe portal au fost șterse la ' + dataScurta(d.datePortalSterse) + ', la termenul de păstrare.' : cit.la ? h`Sursa: portal.just.ro, citit ${laMoment(cit.la)}. Modificat pe portal: ${e && e.modificat ? dataScurta(e.modificat) : 'necunoscut'}.` : 'Date introduse de tine. Nu s-au citit încă de pe portal.'} Neconcordanțele se semnalează instanței.</p></div>
-  <div class="foaie" style="margin-top:0"><h2 style="margin-bottom:10px">Părți (${p.length})</h2>${ord.length ? ord.map(function (c) { return h`<div style="margin-bottom:12px"><div class="sec mic">${c}</div>${g[c].slice(0, 30).map(function (n) { return h`<div>${n}</div>`; })}${g[c].length > 30 ? h`<div class="sec">și încă ${g[c].length - 30}</div>` : ''}</div>`; }) : h`<p class="sec">Necunoscute încă.</p>`}</div></div>`;
+  <div class="foaie" style="margin-top:0"><h2 style="margin-bottom:10px">Părți (${p.length})</h2>${ord.length ? ord.map(function (c) { return h`<div style="margin-bottom:12px"><div class="sec mic">${c}</div>${g[c].slice(0, 30).map(function (n) { return h`<div>${n.nume}${n.ales ? h`<div class="sec mic">${n.ales.toLowerCase()}</div>` : ''}</div>`; })}${g[c].length > 30 ? h`<div class="sec">și încă ${g[c].length - 30}</div>` : ''}</div>`; }) : h`<p class="sec">Necunoscute încă.</p>`}</div></div>`;
 }
 function filaTermene(d, e, mele) {
   var l = [];

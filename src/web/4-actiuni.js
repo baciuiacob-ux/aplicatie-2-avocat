@@ -357,7 +357,7 @@ function formaSarcina(s) {
 }
 /* E-mailul își are stilurile lui, de aceea stă într-un cadru separat de pagină. */
 function arataMail(t, html) {
-  var f = fereastra(t, h`<div class="mail" style="border-radius:12px;overflow:hidden"></div>`, [], { lat: true });
+  var f = fereastra(t, h`<div class="mail" style="border:1px solid var(--linie);border-radius:6px;overflow:hidden"></div>`, [], { lat: true });
   $('.mail', f).attachShadow({ mode: 'open' }).innerHTML = html;
 }
 /* Un rând de tabel lipit, cu ghilimele pentru celulele care conțin separatorul. */

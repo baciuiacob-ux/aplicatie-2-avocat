@@ -574,7 +574,7 @@ function citesteDosare(xml) {
       sectie: text(d, 'departament'), categorie: text(d, 'categorieCazNume') || text(d, 'categorieCaz'),
       stadiu: text(d, 'stadiuProcesualNume') || text(d, 'stadiuProcesual'), obiect: text(d, 'obiect'),
       parti: copii(d, 'parti', 'DosarParte').map(function (p) {
-        return { nume: text(p, 'nume'), calitate: text(p, 'calitateParte') };
+        return parteCurata(text(p, 'nume'), text(p, 'calitateParte'));
       }).filter(function (p) { return p.nume; }),
       sedinte: copii(d, 'sedinte', 'DosarSedinta').map(function (s) {
         return {
@@ -589,6 +589,15 @@ function citesteDosare(xml) {
       })
     };
   });
+}
+
+/* Instanțele scriu în numele părții și domiciliul ales („X SRL CU SEDIUL ALES LA CABINET AVOCAT…”), iar calitatea
+   vine uneori de două ori („Reclamant Reclamant”). */
+function parteCurata(nume, calitate) {
+  var m = nume.match(/^(.{3,}?)[\s,(-]+((?:CU\s+)?(?:SEDIUL|SED\.?|DOMICILIUL|DOM\.?)\s+(?:PROCESUAL\s+|PROC\.?\s+)?ALES\b.*|(?:PRIN|LA)\s+(?:AV\.?|AVOCAT|CAB\.?|CABINET|C\.\s?A\.?|SCA|S\.C\.A\.?)(?=[\s.]).*)$/i);
+  var j = calitate.length / 2 | 0, r = { nume: m ? curat(m[1]) : nume, calitate: calitate.slice(0, j) === calitate.slice(j + 1) ? calitate.slice(0, j) : calitate };
+  if (m) r.ales = curat(m[2]);
+  return r;
 }
 
 /* O cerere, cu cel mult 4 reîncercări la erori temporare. */
@@ -612,6 +621,11 @@ function cerePortal(p) {
       try { return citesteDosare(corp); } catch (e) { ultima = e; continue; }
     }
     ultima = new Error('Portalul a răspuns cu codul ' + cod + '.');
+    /* La numele foarte frecvente portalul dă eroare de fiecare dată; se caută apoi pe fiecare instanță. */
+    if (cod === 500 && /Eroare la cautarea dosarelor/i.test(corp)) {
+      ultima.preaMulte = true;
+      if (i >= 1 || p.institutie) break;
+    }
     if (cod >= 300 && cod < 500 && cod !== 429 && cod !== 408) break;
   }
   throw ultima;
@@ -621,8 +635,8 @@ function dosarDupaNumar(numar) {
   var n = normNumar(numar);
   return cerePortal({ numar: n }).filter(function (d) { return d.numar.toLowerCase() === n.toLowerCase(); });
 }
-function dosareDupaNume(nume) {
-  var toate = cerePortal({ nume: textPentruPortal(nume) });
+function dosareDupaNume(nume, inst) {
+  var toate = cerePortal({ nume: textPentruPortal(nume), institutie: inst });
   var ale = toate.filter(function (d) { return d.parti.some(function (p) { return numeSePotriveste(nume, p.nume); }); });
   ale.plin = toate.length >= 1000;
   return ale;
@@ -896,12 +910,18 @@ function pornesteVerificare(motiv) {
     var r = sistem('rulare', null);
     /* O rulare rămasă neterminată mai mult de două ore este abandonată. */
     if (r && !r.gata && milisecundeDeLa(r.inceput) < 2 * 3600 * 1000) return false;
-    var coada = [];
+    var coada = [], frecvente = sistem('frecvente', {}), azi = aziISO();
     Depozit.toate('dosare').forEach(function (d) { if (d.stare === 'activ' && d.urmarit !== false) coada.push(['d', d.id]); });
     Depozit.toate('clienti').forEach(function (c) {
       if (!c.activ || c.cauta === false) return;
-      numeDeCautat(c).forEach(function (n, i) { coada.push(['c', c.id, i]); });
+      numeDeCautat(c).forEach(function (n, i) {
+        var f = frecvente[normNume(n)];
+        /* Numele frecvente cer câte o căutare la fiecare instanță: o dată pe zi, nu de trei ori. */
+        if (f === undefined) coada.push(['c', c.id, i]);
+        else if (f !== azi) { listaNetrecute().forEach(function (inst) { coada.push(['c', c.id, i, inst]); }); frecvente[normNume(n)] = azi; }
+      });
     });
+    puneSistem('frecvente', frecvente);
     puneSistem('rulare', {
       id: uid('r'), motiv: motiv, inceput: acumISO(), coada: coada, loc: 0, gata: false, cereri: 0,
       dosare: 0, nume: 0, modificari: 0, noi: 0, initiale: 0, erori: [], negasite: [], esecuriLaRand: 0
@@ -929,15 +949,16 @@ function verificaMaiDeparte() {
       ScriptApp.newTrigger('continuaVerificarea').timeBased().after(60 * 1000).create();
       return;
     }
-    lucreazaLot(r.id, r.coada.slice(r.loc, r.loc + LOT));
+    lucreazaLot(r.id, r.coada.slice(r.loc, r.loc + LOT), start + BUGET_MS);
   }
   incheieVerificarea();
 }
 
 /* Întâi citește portalul, fără lacăt, ca aplicația să rămână folosibilă; apoi salvează tot lotul odată. */
-function lucreazaLot(idRulare, lot) {
+function lucreazaLot(idRulare, lot, pana) {
   var cereriInainte = _cereri, rez = [], la = 0, esecuri = sistem('rulare', {}).esecuriLaRand || 0;
   for (; la < lot.length; la++) {
+    if (la && Date.now() > pana) break;
     var x = lot[la], o = { x: x };
     if (_cereri) Utilities.sleep(PORTAL_PAUZA);
     try {
@@ -946,10 +967,13 @@ function lucreazaLot(idRulare, lot) {
         if (d) { o.numar = d.numar; o.r = dosarDupaNumar(d.numar); }
       } else {
         var c = Depozit.ia('clienti', x[1]);
-        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume); }
+        if (c) { o.nume = numeDeCautat(c)[x[2]]; if (o.nume) o.r = dosareDupaNume(o.nume, x[3]); if (o.r && o.r.plin && !x[3]) o.frecvent = true; }
       }
       esecuri = 0;
-    } catch (e) { o.eroare = e.message; esecuri++; }
+    } catch (e) {
+      if (e.preaMulte && x[0] === 'c' && !x[3]) o.frecvent = true;
+      else { o.eroare = e.message; if (!e.preaMulte) esecuri++; }
+    }
     rez.push(o);
     if (esecuri >= 5) { la++; break; }
   }
@@ -957,6 +981,13 @@ function lucreazaLot(idRulare, lot) {
     var r = sistem('rulare', null), azi = aziISO(), acum = acumISO(), citiri = sistem('citiri', {});
     if (!r || r.id !== idRulare) return;
     rez.forEach(function (o) {
+      if (o.frecvent) {
+        var f = sistem('frecvente', {});
+        f[normNume(o.nume)] = azi;
+        puneSistem('frecvente', f);
+        listaNetrecute().forEach(function (inst) { r.coada.push(['c', o.x[1], o.x[2], inst]); });
+        return;
+      }
       if (o.eroare) {
         r.erori.push({ ce: o.x[0] === 'd' ? 'dosar' : 'nume', id: o.x[1], text: o.eroare });
         if (o.x[0] === 'd') { var z = citiri[o.x[1]] || {}; z.eroare = o.eroare; citiri[o.x[1]] = z; }
@@ -998,7 +1029,10 @@ function salveazaCautare(r, o, azi, acum) {
   var c = Depozit.ia('clienti', o.x[1]);
   if (!c || !c.activ) return;
   r.nume++;
-  var primaOara = !(c.cautate || []).some(function (n) { return n === normNume(o.nume); });
+  /* La numele căutate pe instanțe, toate bucățile primei căutări rămân „prima căutare”. */
+  var cheieN = c.id + '|' + normNume(o.nume), prime = r.prime || (r.prime = {});
+  var stiut = (c.cautate || []).some(function (n) { return n === normNume(o.nume); }), primaOara = !stiut || !!prime[cheieN];
+  if (!stiut) prime[cheieN] = 1;
   var stiute = {};
   Depozit.toate('dosare').forEach(function (d) { stiute[d.numar.toLowerCase()] = 1; });
   var cand = {};
@@ -1024,7 +1058,7 @@ function salveazaCautare(r, o, azi, acum) {
     Depozit.pune('candidati', k);
     r.noi++;
   });
-  if (primaOara) { c.cautate = (c.cautate || []).concat([normNume(o.nume)]); Depozit.pune('clienti', c); }
+  if (!stiut) { c.cautate = (c.cautate || []).concat([normNume(o.nume)]); Depozit.pune('clienti', c); }
   if (o.r.plin) r.erori.push({ ce: 'limita', id: c.id, text: 'Numele „' + o.nume + '” are peste 1.000 de rezultate; portalul nu le arată pe toate.' });
 }
 
@@ -1074,18 +1108,18 @@ function linkAplicatie() { return PropertiesService.getScriptProperties().getPro
 
 function sablon(titlu, subtitlu, corp) {
   var l = linkAplicatie();
-  return '<div style="background:#efedea;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#1f1a1c">' +
-    '<div style="max-width:640px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden">' +
-    '<div style="background:#5a1226;color:#fff;padding:24px 28px"><div style="font-size:24px;line-height:1.2;font-weight:700">' + esc(titlu) + '</div>' +
-    (subtitlu ? '<div style="font-size:15px;margin-top:6px;color:#f0d9de">' + esc(subtitlu) + '</div>' : '') + '</div>' +
+  return '<div style="background:#f4f3f5;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#17151a">' +
+    '<div style="max-width:640px;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden">' +
+    '<div style="background:#17151a;color:#fff;padding:28px 28px 26px"><div style="font-family:Georgia,\'Times New Roman\',serif;font-size:27px;line-height:1.2">' + esc(titlu) + '</div>' +
+    (subtitlu ? '<div style="font-size:15px;margin-top:6px;color:#b3adba">' + esc(subtitlu) + '</div>' : '') + '</div>' +
     '<div style="padding:8px 28px 28px;font-size:15px;line-height:1.5">' + corp +
-    (l ? '<div style="margin-top:26px"><a href="' + esc(l) + '" style="background:#5a1226;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;font-weight:700">Deschide aplicația</a></div>' : '') +
-    '</div></div><div style="max-width:640px;margin:14px auto 0;font-size:12px;line-height:1.5;color:#6d6467">Sursa: portal.just.ro. Datele sunt informative și nu înlocuiesc citația sau comunicarea oficială.</div></div>';
+    (l ? '<div style="margin-top:26px"><a href="' + esc(l) + '" style="background:#17151a;color:#fff;text-decoration:none;padding:13px 22px;border-radius:6px;display:inline-block;font-weight:700">Deschide aplicația</a></div>' : '') +
+    '</div></div><div style="max-width:640px;margin:14px auto 0;font-size:12px;line-height:1.5;color:#66616c">Sursa: portal.just.ro. Datele sunt informative și nu înlocuiesc citația sau comunicarea oficială.</div></div>';
 }
-function titluSec(t) { return '<h2 style="font-size:17px;margin:26px 0 8px">' + esc(t) + '</h2>'; }
+function titluSec(t) { return '<h2 style="font-family:Georgia,\'Times New Roman\',serif;font-weight:400;font-size:21px;margin:30px 0 10px">' + esc(t) + '</h2>'; }
 function rand(sus, jos, dreapta) {
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e4dfdc"><tr><td style="padding:10px 12px 10px 0;vertical-align:top"><div style="font-weight:700">' + sus + '</div>' +
-    (jos ? '<div style="color:#5d5457;font-size:14px">' + jos + '</div>' : '') + '</td>' + (dreapta ? '<td style="padding:10px 0;vertical-align:top;text-align:right;white-space:nowrap;font-size:14px">' + dreapta + '</td>' : '') + '</tr></table>';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e0e4"><tr><td style="padding:10px 12px 10px 0;vertical-align:top"><div style="font-weight:700">' + sus + '</div>' +
+    (jos ? '<div style="color:#66616c;font-size:14px">' + jos + '</div>' : '') + '</td>' + (dreapta ? '<td style="padding:10px 0;vertical-align:top;text-align:right;white-space:nowrap;font-size:14px">' + dreapta + '</td>' : '') + '</tr></table>';
 }
 function antetDosar(d, azi) { return esc(numeClienti(d) || 'Fără client ales') + ' · ' + esc(d.numar); }
 
@@ -1127,11 +1161,11 @@ function compuneNoutati(m, noi, initiale, primeleCitiri, azi) {
     c += titluSec('Ce s-a schimbat');
     ord.forEach(function (id) {
       var d = Depozit.ia('dosare', id);
-      c += '<div style="border-top:1px solid #e4dfdc;padding:12px 0"><div style="font-weight:700">' + antetDosar(d, azi) + '</div>';
+      c += '<div style="border-top:1px solid #e2e0e4;padding:12px 0"><div style="font-weight:700">' + antetDosar(d, azi) + '</div>';
       pe[id].forEach(function (x) {
-        c += '<div style="margin-top:8px"><div>' + esc(x.titlu) + (x.inst ? '<span style="color:#5d5457">, ' + esc(numeInstanta(x.inst)) + '</span>' : '') + '</div>' +
-          (x.vechi ? '<div style="color:#6d6467">Era: ' + esc(x.vechi) + '</div>' : '') +
-          (x.nou ? '<div style="font-weight:700;color:#5a1226">' + (x.vechi ? 'Acum: ' : '') + esc(x.nou) + '</div>' : '') + '</div>';
+        c += '<div style="margin-top:8px"><div>' + esc(x.titlu) + (x.inst ? '<span style="color:#66616c">, ' + esc(numeInstanta(x.inst)) + '</span>' : '') + '</div>' +
+          (x.vechi ? '<div style="color:#66616c">Era: ' + esc(x.vechi) + '</div>' : '') +
+          (x.nou ? '<div style="font-weight:700;color:#7d1531">' + (x.vechi ? 'Acum: ' : '') + esc(x.nou) + '</div>' : '') + '</div>';
       });
       c += '</div>';
     });
@@ -1161,7 +1195,7 @@ function randCandidat(k) {
 function randTermen(t) {
   var c = t.dosar ? numeClienti(t.dosar) : t.clientId && Depozit.ia('clienti', t.clientId) ? Depozit.ia('clienti', t.clientId).nume : '';
   var sus = [c || (t.dosar ? 'Fără client ales' : ''), t.dosar ? t.dosar.numar : ''].filter(Boolean).join(' · ') || t.titlu;
-  return rand(esc(sus), esc([t.fel === 'sedinta' ? '' : t.titlu, numeInstanta(t.inst) || t.loc, t.complet && 'completul ' + t.complet].filter(Boolean).join(', ')) + (t.disparut ? ' <b style="color:#b3261e">De verificat: nu mai apare pe portal</b>' : ''), esc(t.ora || 'fără oră'));
+  return rand(esc(sus), esc([t.fel === 'sedinta' ? '' : t.titlu, numeInstanta(t.inst) || t.loc, t.complet && 'completul ' + t.complet].filter(Boolean).join(', ')) + (t.disparut ? ' <b style="color:#7d1531">De verificat: nu mai apare pe portal</b>' : ''), esc(t.ora || 'fără oră'));
 }
 function trimiteSuprapuneri() {
   cuLacat(function () {
@@ -1200,7 +1234,7 @@ function compuneRaport(azi) {
   var man = dosareCuManuale(azi), stat = active.filter(function (d) { return faraMiscare(d, azi, s.luniFaraMiscare, man); });
   var nev = active.filter(function (d) { return neverificat(d, azi, lista); });
   var st = sistem('stare', {}), c = '';
-  if (!st.ultimaReusita || zileIntre(st.ultimaReusita.slice(0, 10), azi) >= 1) c += '<p style="background:#fbe6e2;padding:12px 14px;border-radius:8px;margin:18px 0 0">Ultima verificare reușită a portalului: ' + esc(st.ultimaReusita ? dataScurta(st.ultimaReusita) + ', ora ' + st.ultimaReusita.slice(11, 16) : 'niciuna') + '. Datele de mai jos pot fi vechi.</p>';
+  if (!st.ultimaReusita || zileIntre(st.ultimaReusita.slice(0, 10), azi) >= 1) c += '<p style="background:#f8edf0;padding:12px 14px;border-radius:8px;margin:18px 0 0">Ultima verificare reușită a portalului: ' + esc(st.ultimaReusita ? dataScurta(st.ultimaReusita) + ', ora ' + st.ultimaReusita.slice(11, 16) : 'niciuna') + '. Datele de mai jos pot fi vechi.</p>';
 
   c += titluSec('Dosare noi');
   noi.forEach(function (d) { c += rand(antetDosar(d, azi), esc([numeInstanta(instDosar(d, azi)), obiectDosar(d, azi)].filter(Boolean).join(', '))); });
@@ -1212,21 +1246,21 @@ function compuneRaport(azi) {
   if (!term.length) c += '<p style="margin:0">Niciun termen.</p>';
   var zi = '';
   term.forEach(function (t) {
-    if (t.data !== zi) { zi = t.data; c += '<div style="margin:14px 0 6px;font-weight:700;color:#5a1226">' + esc(dataLunga(zi)) + '</div>'; }
+    if (t.data !== zi) { zi = t.data; c += '<div style="margin:14px 0 6px;font-weight:700;color:#7d1531">' + esc(dataLunga(zi)) + '</div>'; }
     c += randTermen(t);
   });
   if (lim.length || prop.length || sarc.length) {
     c += titluSec('Termene limită și sarcini');
     lim.forEach(function (t) { c += rand(esc(t.titlu) + (t.dosar ? ' · ' + antetDosar(t.dosar, azi) : ''), '', '<b>' + esc(dataScurta(t.data)) + '</b>'); });
     prop.forEach(function (t) { var d = Depozit.ia('dosare', t.dosarId); c += rand(esc(t.titlu) + (d ? ' · ' + antetDosar(d, azi) : ''), t.data ? 'Dată propusă, neconfirmată' : 'Lipsește data comunicării', t.data ? esc(dataScurta(t.data)) : ''); });
-    sarc.forEach(function (x) { var d = x.dosarId && Depozit.ia('dosare', x.dosarId); c += rand(esc(x.text), d ? antetDosar(d, azi) : '', (x.limita < azi ? '<b style="color:#b3261e">depășită, </b>' : '') + esc(dataScurta(x.limita))); });
+    sarc.forEach(function (x) { var d = x.dosarId && Depozit.ia('dosare', x.dosarId); c += rand(esc(x.text), d ? antetDosar(d, azi) : '', (x.limita < azi ? '<b style="color:#7d1531">depășită, </b>' : '') + esc(dataScurta(x.limita))); });
   }
   if (stat.length) {
     c += titluSec('Fără mișcare de ' + plural(s.luniFaraMiscare, 'lună', 'luni'));
     stat.forEach(function (d) { c += rand(antetDosar(d, azi), esc(numeInstanta(instDosar(d, azi))), 'din ' + esc(dataScurta(ultimaMiscare(d)))); });
   }
   if (nev.length) {
-    c += titluSec('Neverificate automat') + '<p style="margin:0 0 8px;color:#5d5457">Instanțele acestea publică pe portalul nou sau sunt la Înalta Curte. Urmărește-le tu.</p>';
+    c += titluSec('Neverificate automat') + '<p style="margin:0 0 8px;color:#66616c">Instanțele acestea publică pe portalul nou sau sunt la Înalta Curte. Urmărește-le tu.</p>';
     nev.forEach(function (d) { c += rand(antetDosar(d, azi), esc(numeInstanta(instDosar(d, azi)))); });
   }
   c += titluSec('Toate dosarele în curs (' + active.length + ')');
@@ -1744,15 +1778,17 @@ var API = {
   },
   /* Caută imediat pe portal după numele clientului. */
   clientCauta: function (p) {
-    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = numeDeCautat(c).map(function (n, i) {
+    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), frecvente = [], rez = numeDeCautat(c).map(function (n, i) {
       if (i) Utilities.sleep(PORTAL_PAUZA);
-      return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) };
-    });
+      try { return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) }; } catch (e) { if (!e.preaMulte) throw e; frecvente.push(n); return null; }
+    }).filter(Boolean);
     return salvand(function () {
-      var r = { nume: 0, noi: 0, erori: [] };
+      var r = { nume: 0, noi: 0, erori: [] }, f = sistem('frecvente', {});
+      frecvente.forEach(function (n) { if (f[normNume(n)] === undefined) f[normNume(n)] = ''; });
+      puneSistem('frecvente', f);
       rez.forEach(function (o) { salveazaCautare(r, o, aziISO(), acumISO()); });
       Depozit.toate('candidati').forEach(function (k) { if (k.clientId === c.id && !k.trimis) { k.trimis = true; Depozit.pune('candidati', k); } });
-      return { noi: r.noi, atentie: r.erori.map(function (e) { return e.text; }).join(' ') };
+      return { noi: r.noi, atentie: r.erori.map(function (e) { return e.text; }).concat(frecvente.map(function (n) { return 'Numele „' + n + '” este foarte frecvent. Se caută pe rând la fiecare instanță, la verificarea următoare.'; })).join(' ') };
     });
   },
 

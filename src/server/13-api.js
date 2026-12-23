@@ -89,15 +89,17 @@ var API = {
   },
   /* Caută imediat pe portal după numele clientului. */
   clientCauta: function (p) {
-    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), rez = numeDeCautat(c).map(function (n, i) {
+    var c = cere(Depozit.ia('clienti', p.id), 'Clientul nu mai există.'), frecvente = [], rez = numeDeCautat(c).map(function (n, i) {
       if (i) Utilities.sleep(PORTAL_PAUZA);
-      return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) };
-    });
+      try { return { x: ['c', c.id, i], nume: n, r: dosareDupaNume(n) }; } catch (e) { if (!e.preaMulte) throw e; frecvente.push(n); return null; }
+    }).filter(Boolean);
     return salvand(function () {
-      var r = { nume: 0, noi: 0, erori: [] };
+      var r = { nume: 0, noi: 0, erori: [] }, f = sistem('frecvente', {});
+      frecvente.forEach(function (n) { if (f[normNume(n)] === undefined) f[normNume(n)] = ''; });
+      puneSistem('frecvente', f);
       rez.forEach(function (o) { salveazaCautare(r, o, aziISO(), acumISO()); });
       Depozit.toate('candidati').forEach(function (k) { if (k.clientId === c.id && !k.trimis) { k.trimis = true; Depozit.pune('candidati', k); } });
-      return { noi: r.noi, atentie: r.erori.map(function (e) { return e.text; }).join(' ') };
+      return { noi: r.noi, atentie: r.erori.map(function (e) { return e.text; }).concat(frecvente.map(function (n) { return 'Numele „' + n + '” este foarte frecvent. Se caută pe rând la fiecare instanță, la verificarea următoare.'; })).join(' ') };
     });
   },
 

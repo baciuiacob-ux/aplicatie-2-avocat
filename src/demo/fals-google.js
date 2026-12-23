@@ -115,9 +115,12 @@ function falsPortal(dosare) {
   var P = function (cerere) {
     if (P.cazut) return { cod: 503, text: 'Service Unavailable' };
     var n = (cerere.match(/<numarDosar>(.*?)<\/numarDosar>/) || [])[1] || '', p = (cerere.match(/<numeParte>(.*?)<\/numeParte>/) || [])[1] || '';
+    var inst = (cerere.match(/<institutie>(.*?)<\/institutie>/) || [])[1] || '';
     p = p.replace(/&amp;/g, '&');
+    if (p && !inst && (P.frecvente || []).indexOf(p) >= 0) return { cod: 500, text: '<soap:Envelope><soap:Body><soap:Fault><faultstring>Server was unable to process request. ---&gt; Eroare la cautarea dosarelor.</faultstring></soap:Fault></soap:Body></soap:Envelope>' };
     var g = P.dosare.filter(function (d) {
       if (n && d.numar.indexOf(n) !== 0) return false;
+      if (inst && d.inst !== inst) return false;
       if (p && !d.parti.some(function (q) { return p.split(' ').every(function (c) { return simplu(q[0]).indexOf(simplu(c)) >= 0; }); })) return false;
       return n || p;
     });
